@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "<string>", line 7, in main
+  File "C:\planificador\views\login_view.py", line 40, in __init__
+    ft.Text("Ingresa tus credenciales para continuar", color=theme["text_secondary"]),
+                                                             ~~~~~^^^^^^^^^^^^^^^^^^
+KeyError: 'text_secondary'

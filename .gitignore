@@ -1,0 +1,45 @@
+# ── Build / Distribución ────────────────────────────────────────────
+dist/
+build/
+Output/
+PlanificadorBuild/
+*.exe
+*.spec
+
+# ── Base de datos y backups ─────────────────────────────────────────
+*.db
+*.db-shm
+*.db-wal
+backups/
+
+# ── Python ──────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# ── Entornos virtuales ───────────────────────────────────────────────
+venv/
+.venv/
+env/
+.env
+
+# ── IDE / herramientas ───────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.user
+.DS_Store
+Thumbs.db
+
+# ── Logs ─────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Assets generados / temporales ───────────────────────────────────
+assets/cache/
+*.tmp

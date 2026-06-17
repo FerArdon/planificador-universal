@@ -1,0 +1,62 @@
+
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+            <title>Rastreador de Hábitos</title>
+            <style>
+                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500&display=swap');
+                body { font-family: 'Inter', sans-serif; padding: 40px; color: #333; }
+                h1 { font-family: 'Playfair Display', serif; color: #BFA181; text-align: center; border-bottom: 2px solid #F0F0F0; padding-bottom: 20px; }
+                .container { max-width: 800px; margin: 0 auto; border: 1px solid #ddd; padding: 30px; border-radius: 10px; }
+                .section { margin-bottom: 30px; }
+                .section-title { font-weight: bold; text-transform: uppercase; color: #666; margin-bottom: 10px; font-size: 0.9em; letter-spacing: 1px; }
+                .box { border: 1px solid #eee; background: #fafafa; height: 100px; border-radius: 5px; }
+                .lines { border-bottom: 1px solid #eee; height: 30px; }
+                .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+                @media print { body { padding: 0; } .container { border: none; } }
+            </style>
+        </head>
+        <body>
+            <div class="container">
+                <h1>Rastreador de Hábitos</h1>
+                <div class="grid">
+                    <div class="section">
+                        <div class="section-title">Enfoque Principal</div>
+                        <div class="box"></div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">Afirmación del Día</div>
+                        <div class="box"></div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <div class="section-title">Horario</div>
+                    <div class="lines"></div>
+                    <div class="lines"></div>
+                    <div class="lines"></div>
+                    <div class="lines"></div>
+                    <div class="lines"></div>
+                    <div class="lines"></div>
+                    <div class="lines"></div>
+                    <div class="lines"></div>
+                </div>
+
+                <div class="grid">
+                    <div class="section">
+                        <div class="section-title">Prioridades</div>
+                        <div class="lines"></div>
+                        <div class="lines"></div>
+                        <div class="lines"></div>
+                    </div>
+                    <div class="section">
+                        <div class="section-title">Notas</div>
+                         <div class="box" style="height: 100px"></div>
+                    </div>
+                </div>
+            </div>
+            <script>window.print();</script>
+        </body>
+        </html>
+        

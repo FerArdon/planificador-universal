@@ -1,0 +1,49 @@
+[tool.ruff]
+# Python target
+target-version = "py38"
+
+# Líneas largas (por compatibilidad con Flet que tiene expresiones largas)
+line-length = 110
+
+# Reglas activas
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes (unused imports, undefined names)
+    "W",   # pycodestyle warnings
+    "I",   # isort (orden de imports)
+    "UP",  # pyupgrade (modernizar sintaxis Python)
+    "B",   # flake8-bugbear (bugs comunes)
+    "SIM", # flake8-simplify
+]
+
+# Reglas ignoradas (compatibilidad con el estilo actual)
+ignore = [
+    "E501",   # line too long (cubierto por line-length)
+    "B008",   # function call in default argument
+    "SIM108", # ternary operator (a veces reduce legibilidad)
+    "UP007",  # X | Y union types (Python 3.8 compat)
+]
+
+# Excluir directorios generados o legacy
+exclude = [
+    ".git",
+    "__pycache__",
+    "backups",
+    "exports",
+    "alembic/versions",
+]
+
+[tool.ruff.isort]
+known-first-party = ["database", "theme", "ai_core", "services", "views", "components", "utils"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"

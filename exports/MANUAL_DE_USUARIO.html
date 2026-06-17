@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Times+New+Roman&display=swap');
+@page {
+    size: letter;
+    margin: 2.54cm;
+}
+body {
+    font-family: 'Times New Roman', serif;
+    font-size: 12pt;
+    line-height: 2;
+    color: #000;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}
+h1, h2, h3, h4 {
+    font-family: 'Times New Roman', serif;
+    font-weight: bold;
+    color: #000;
+    page-break-after: avoid;
+    margin-top: 24pt;
+    margin-bottom: 0;
+    text-align: left;
+}
+h1 {
+    font-size: 14pt;
+    text-align: center;
+    margin-bottom: 24pt;
+    text-transform: uppercase;
+}
+h2 {
+    font-size: 13pt;
+    margin-bottom: 12pt;
+    border-bottom: 1px solid #000;
+    padding-bottom: 4px;
+}
+h3 {
+    font-size: 12pt;
+    font-style: italic;
+    margin-bottom: 12pt;
+}
+p {
+    text-indent: 1.27cm;
+    margin: 0;
+    text-align: justify;
+}
+ul, ol {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-left: 2.54cm;
+}
+li {
+    margin-bottom: 8px;
+    text-indent: 0;
+    text-align: justify;
+}
+img.logo {
+    max-width: 200px;
+    height: auto;
+    display: block;
+    margin: 0 auto 24pt auto;
+}
+img.screenshot {
+    max-width: 300px;
+    height: auto;
+    display: block;
+    margin: 20pt auto;
+    border: 1px solid #ccc;
+    box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+}
+.cover-page {
+    text-align: center;
+    margin-top: 20%;
+    page-break-after: always;
+}
+.cover-page h1 { font-size: 16pt; margin-bottom: 24pt; border: none; }
+.cover-page p { text-indent: 0; text-align: center; }
+
+/* Estilos Índice */
+.toc-container {
+    page-break-after: always;
+}
+.toc-container h2 {
+    text-align: center;
+    border: none;
+    margin-bottom: 24pt;
+}
+.toc-list {
+    list-style-type: none;
+    padding-left: 0;
+}
+.toc-list li {
+    margin-bottom: 8pt;
+    text-indent: 0;
+}
+.toc-list li.level-2 {
+    padding-left: 1.27cm;
+}
+.toc-list a {
+    text-decoration: none;
+    color: #000;
+}
+.toc-list a:hover {
+    text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+<div class="cover-page">
+    <img class="logo" src="file:///G:/Mi%20unidad/Desarrollo_Software_2026/planificador/assets/logo_transparente_1774895068011.png" alt="Logo Oficial Planificador Universal">
+    <h1>Manual Técnico de Usuario - Planificador Universal</h1>
+    <p>Desarrollo Software 2026</p>
+    <p>Documentación Operativa Consolidada</p>
+    <p>Fecha de actualización: Marzo 2026</p>
+</div>
+
+<!-- Índice de Contenidos -->
+<div class="toc-container">
+    <h2>Índice de Contenidos</h2>
+    <ul class="toc-list">
+        <li><a href="#sec-1">1. Autenticación y Acceso al Sistema</a></li>
+        <li class="level-2"><a href="#sec-1-1">1.1. Inicio de Sesión (Login)</a></li>
+        <li class="level-2"><a href="#sec-1-2">1.2. ¿Qué pasa si no tienes Usuario / Contraseña?</a></li>
+        
+        <li><a href="#sec-2">2. Navegación Estructural y Sistema</a></li>
+        <li class="level-2"><a href="#sec-2-1">2.1. Menú Lateral (Navegación Principal)</a></li>
+        <li class="level-2"><a href="#sec-2-2">2.2. Controles Globales y Acciones Rápidas</a></li>
+        
+        <li><a href="#sec-3">3. Modulos de Productividad (Core Operativo)</a></li>
+        <li class="level-2"><a href="#sec-3-1">3.1. Gestión de Tareas</a></li>
+        <li class="level-2"><a href="#sec-3-2">3.2. Calendario</a></li>
+        <li class="level-2"><a href="#sec-3-3">3.3. Pomodoro Pro</a></li>
+        
+        <li><a href="#sec-4">4. Registros Cualitativos y Crecimiento Personal</a></li>
+        <li class="level-2"><a href="#sec-4-1">4.1. Rastreador de Hábitos</a></li>
+        <li class="level-2"><a href="#sec-4-2">4.2. Diario Personal y Notas</a></li>
+        <li class="level-2"><a href="#sec-4-3">4.3. Rueda de la Vida</a></li>
+        <li class="level-2"><a href="#sec-4-4">4.4. Sala de Trofeos</a></li>
+        
+        <li><a href="#sec-5">5. Herramientas de Gestión, Analítica e IA</a></li>
+        <li class="level-2"><a href="#sec-5-1">5.1. Gestión Financiera</a></li>
+        <li class="level-2"><a href="#sec-5-2">5.2. Inteligencia Predictiva</a></li>
+        <li class="level-2"><a href="#sec-5-3">5.3. Estadísticas y Análisis</a></li>
+        
+        <li><a href="#sec-6">6. Perfil de Usuario y Notificaciones</a></li>
+        <li class="level-2"><a href="#sec-6-1">6.1. Mi Perfil (Configuración del Motor IAM)</a></li>
+        <li class="level-2"><a href="#sec-6-2">6.2. Notificaciones</a></li>
+        
+        <li><a href="#sec-7">7. Créditos y Autoría Institucional</a></li>
+    </ul>
+</div>
+
+<h1 id="sec-1">1. Autenticación y Acceso al Sistema</h1>
+<p>El primer contacto con la arquitectura del "Planificador Universal" demanda atravesar la pasarela de seguridad base. Este módulo garantiza que el acceso a la información personal, hábitos y proyecciones de inteligencia mantenga estricta confidencialidad operativa.</p>
+
+<img class="screenshot" src="file:///C:/Users/frard/.gemini/antigravity/brain/cd28481a-d2e1-41ee-b805-6e68ddd148a3/login_screen_mockup_1774978200049.png" alt="Pantalla de Autenticación de Usuario Generada por IA">
+
+<h3 id="sec-1-1">1.1. Inicio de Sesión (Login)</h3>
+<p>El entorno de bienvenida ("Bienvenido de nuevo") centraliza los controles criptográficos para iniciar variables de sesión locales.</p>
+<ul>
+    <li><b>Campo "Usuario":</b> Input principal para digitar el Nickname o identificador con el que fuiste registrado en la base de datos local SQLite.</li>
+    <li><b>Campo "Contraseña":</b> Input enmascarado para inyección de clave de seguridad. Se integra un botón dinámico con el ícono de un <b>"Ojo"</b>; al presionarlo, se anula temporalmente la máscara visual, permitiéndote comprobar la precisión de la escritura antes de ejecutar la acción procesal, evadiendo errores ortográficos.</li>
+    <li><b>Botón Activo "Iniciar Sesión":</b> Elemento primario que conecta la capa de interfaz frontal con tu base criptográfica. Al validar tu usuario y clave, desbloquea la topología completa del sistema y carga el Dashboard de manera automática.</li>
+</ul>
+
+<h3 id="sec-1-2">1.2. ¿Qué pasa si no tienes Usuario y Contraseña? (Nuevo Registro)</h3>
+<p>Si es la primera ejecución del sistema en una computadora nueva, o si sencillamente no cuentas con un usuario y contraseña habilitado en la base de datos, el motor de seguridad bloqueará estrictamente cualquier acceso de forma lógica. En este escenario, debes seguir este proceso de Alta:</p>
+<ol>
+    <li>Localiza y pulsa transversalmente el hipervínculo inferior que dicta: <b>"¿No tienes cuenta? Regístrate"</b>.</li>
+    <li>La pasarela de autenticación alterará su componente gráfico y transicionará hacia un <b>Formulario de Alta de Usuario</b>.</li>
+    <li>El programa te exigirá en ese momento inventar tu nombre de "Usuario" permanente (Nickname) y definir una "Contraseña" virgen robusta.</li>
+    <li>Al accionar el guardado, el módulo inyectará tu base SQLite, escribiendo criptográficamente tu usuario en el disco local de manera inmediata. Todo sucede offline (<i>sin correos ni conexión a servidores de activación</i>).</li>
+    <li>Una vez completado el procedimiento interno, el sistema asume esas nuevas variables y te proyecta directamente hacia la interfaz técnica de productividad (Dashboard).</li>
+</ol>
+
+<h1 id="sec-2">2. Navegación Estructural y Sistema</h1>
+<p>La aplicación se rige por un panel de navegación lateral dividido jerárquicamente. Este diseño centraliza las herramientas y restringe la fricción al alternar módulos. De forma adicional, el sistema posee controles globales anclados que posibilitan asentar registros asíncronos.</p>
+
+<h3 id="sec-2-1">2.1. Menú Lateral (Navegación Principal)</h3>
+<ul>
+    <li><b>Menú Productividad:</b> Agrupa los accesos a "Dashboard" (resumen), "Calendario", "Pomodoro" y "Tareas".</li>
+    <li><b>Menú Inteligencia AI:</b> Acceso exclusivo al reporte avanzado de "IA Predictiva".</li>
+    <li><b>Menú Crecimiento:</b> Contiene constructores de balance personal: "Hábitos", "Diario", "Rueda Vida" y "Logros" (Sala de Trofeos).</li>
+    <li><b>Menú Gestión:</b> Herramientas para registro cuantitativo y texto de consulta: "Finanzas", "Estadísticas" y "Notas".</li>
+    <li><b>Menú Sistema:</b> Contiene las "Notificaciones", "Mi Perfil" y el enrutador de salida "Cerrar Sesión".</li>
+</ul>
+
+<h3 id="sec-2-2">2.2. Controles Globales y Acciones Rápidas</h3>
+<ul>
+    <li><b>Botones de Acción Rápida (Tarea, Dinero, Diario, Nota):</b> Ubicados en la cabecera, estos botones abren paneles modales que te permiten ingresar registros en la base de datos instantáneamente sin importar en qué pantalla te encuentres.</li>
+    <li><b>Engranaje (Configuración):</b> Navega instantáneamente al módulo de preferencias y API.</li>
+    <li><b>Botón Actualizar (Círculo con flecha):</b> Obliga al sistema a forzar una solicitud de lectura a la base de datos (SQLite) para recalcular todas las métricas en pantalla.</li>
+</ul>
+
+<h2 id="sec-3">3. Modulos de Productividad (Core Operativo)</h2>
+
+<h3 id="sec-3-1">3.1. Gestión de Tareas</h3>
+<p>Repositorio estricto para registrar requerimientos futuros.</p>
+<ul>
+    <li><b>Campo "Escribe una nueva tarea...":</b> Entrada de texto primario donde se digita la descripción del requerimiento.</li>
+    <li><b>Icono de Destellos (✨ IA):</b> Envía el texto a la Inteligencia Artificial para estructurar la solicitud o desglosarla.</li>
+    <li><b>Botón "+ Agregar Tarea":</b> Asienta el requerimiento en tu listado oficial de pendientes.</li>
+    <li><b>Casilla de Verificación (Checkbox):</b> Control que cruza la tarea y la cataloga como cumplida computándola hacia tus estadísticas.</li>
+    <li><b>Icono de Campana:</b> Despliega y señala el parámetro de tiempo o alarma límite asignada al registro.</li>
+    <li><b>Bote de Basura:</b> Elimina irrevocablemente la tarea de la base local sin ser marcada como cumplida.</li>
+</ul>
+
+<h3 id="sec-3-2">3.2. Calendario</h3>
+<p>Sistema de asignación temporal para la ejecución estructurada.</p>
+<ul>
+    <li><b>Filtros (Día / Semana / Mes):</b> Modifican la resolución cronológica de la grilla de celdas visualizada.</li>
+    <li><b>Flechas de Desplazamiento (< >):</b> Manipulan el eje del tiempo para revisar eventos pasados o proyectar eventos futuros.</li>
+    <li><b>Botón "+ Nuevo Evento":</b> Apertura la modal para asentar una franja horaria y texto descriptivo al evento.</li>
+    <li><b>Píldoras de Evento (ej. "trabajo en apps"):</b> Ubicadas dentro de las celdas o días correspondientes. Representan la carga ocupacional registrada por día.</li>
+    <li><b>Iconos de Subida/Bajada (Derecha):</b> Comandos de importación/exportación de archivos estandarizados `.ics` para convalidar con sistemas corporativos externos.</li>
+</ul>
+
+<h3 id="sec-3-3">3.3. Pomodoro Pro</h3>
+<p>Temporizador algorítmico diseñado para inhibir la fatiga e incrementar rendimiento ininterrumpido.</p>
+<ul>
+    <li><b>Campo "¿En qué vas a enfocarte?":</b> Forzado de propósito que evita el inicio del ciclo sin un meta clara establecida.</li>
+    <li><b>Botón Play (Triángulo):</b> Arranca o reanuda la cuenta decreciente.</li>
+    <li><b>Botón Pausa (Barras azules):</b> Congela el cronómetro sin perder la fracción matemática avanzada.</li>
+    <li><b>Botón Reiniciar (Flecha circular naranja):</b> Anula el proceso y restaura el anillo temporal al estándar fijado (25:00 min).</li>
+    <li><b>Métrica "Pomodoros Hoy":</b> Testigo que consolida y cifra cuántas iteraciones íntegras has superado en la jornada de 24 horas.</li>
+</ul>
+
+<h2 id="sec-4">4. Registros Cualitativos y Crecimiento Personal</h2>
+
+<h3 id="sec-4-1">4.1. Rastreador de Hábitos</h3>
+<p>Módulo bifurcado para medir constantes orgánicas e impulsos operacionales rutinarios.</p>
+<ul>
+    <li><b>Tarjetas de Métricas de Salud Diarias (Pasos, Hidratación, etc.):</b> Cuantificables. Presionar el ícono `+` suma progresivamente al indicador, presionar `-` resta al indicador hasta topar el objetivo base. El círculo porcentual indica aproximación a la meta preestablecida.</li>
+    <li><b>Lista de Hábitos (Inferior):</b> Contiene variables directas (Sí/No). Solo poseen una casilla de validación (Checkbox). Marcarla procesa la constancia para ese rubro en la fecha activa.</li>
+    <li><b>Botón "+ Crear Hábito":</b> Inyecta una nueva línea a ser monitoreada persistentemente.</li>
+</ul>
+
+<h3 id="sec-4-2">4.2. Diario Personal y Notas</h3>
+<p>Instrumentos de archivado cualitativo y reflexivo estructurados individualmente.</p>
+<ul>
+    <li><b>Campo "Nueva Entrada" (Diario):</b> Admite la captura libre de texto retrospectivo.</li>
+    <li><b>Botón "✨ Ayúdame a escribir" (Diario):</b> Solicita procesamiento a Groq API para refinar la corrección gramatical y narrativa sin alterar el objetivo de la idea.</li>
+    <li><b>Botón "Guardar Entrada / Nota":</b> Consolida y mueve el texto a los paneles de "Entradas Anteriores" o "Tus Notas".</li>
+    <li><b>Botón Editar (Lápiz):</b> Habilita modificar un apunte previamente asentado.</li>
+    <li><b>Botón "Escribe una nota rápida" (Cuaderno):</b> Genera bloques de almacenaje documental menos confidencial o más transaccionales que el propio Diario.</li>
+</ul>
+
+<h3 id="sec-4-3">4.3. Rueda de la Vida</h3>
+<p>Instrumento de parametrización de factores de balance psicológicos/laborales.</p>
+<ul>
+    <li><b>Deslizadores / Sliders de Evaluación:</b> Las 8 categorías (Salud, Dinero, Amor, Trabajo, Ocio, Crecimiento, Familia, Entorno) admiten calibración del 1 al 10, definiendo los puntos de gravedad del radar.</li>
+    <li><b>Visualización Radial:</b> Creador geométrico en tiempo real que ilustra las asimetrías de tu balance actual.</li>
+    <li><b>Sugerencias de Mejora:</b> Panel que procesa la carencia de puntos detectada en tu radial y emite recomendaciones directas para solventarla.</li>
+</ul>
+
+<h3 id="sec-4-4">4.4. Sala de Trofeos</h3>
+<p>Motor de validación e inyección de incentivos (gamificación).</p>
+<ul>
+    <li><b>Barra de Experiencia (Nivel y XP):</b> Indicador horizontal del progreso global alimentado matemáticamente por cada módulo cumplido en la aplicación.</li>
+    <li><b>Tarjetas de Logros (Medallas):</b> Son testigos liberados asíncronamente (e.g. "Arquitecto de Vida") cuando el código registra acciones hito documentadas sistemáticamente y acreditan bonos acumulables (Ej. +300 XP).</li>
+</ul>
+
+<h2 id="sec-5">5. Herramientas de Gestión, Analítica e IA</h2>
+
+<h3 id="sec-5-1">5.1. Gestión Financiera</h3>
+<p>Administrador directo de balances con trazabilidad cronológica.</p>
+<ul>
+    <li><b>Balance Total:</b> Diferencial neto consolidado entre todo el vector de ingresos y egresos.</li>
+    <li><b>Insertores (Descripción, Monto, Tipo):</b> Combos requeridos asentar valores. Requieren un detalle alfabético, un componente numérico aritmético y un menú para clasificar si la transacción sumará o restará capitales.</li>
+    <li><b>Botón "+ Agregar":</b> Empuja el vector y actualiza inmediatamente el acumulado maestro.</li>
+    <li><b>Transacciones Recientes:</b> Fila de registros equipados con un vector indicativo verde o rojo que visualiza visualmente el impacto del registro en tus arcas, permitiendo eliminación perenne mediante su respectivo Bote de Basura.</li>
+</ul>
+
+<h3 id="sec-5-2">5.2. Inteligencia Predictiva</h3>
+<p>Motor procesador que lee e interpreta toda la consolidación local sin ingreso manual.</p>
+<ul>
+    <li><b>Componente "Predicción de Gastos y Ahorro":</b> Tras presionar "Actualizar", ejecuta la predicción proyectada con base en la frecuencia de registros financieros en curso.</li>
+    <li><b>Componente "Alerta de Bienestar (Burnout)":</b> Cruza tus estadísticas de tareas terminadas y nivel de sueño para determinar agotamiento potencial inminente.</li>
+    <li><b>Panel "Patrones de Rendimiento":</b> Detecta la horquilla de horas de extrema productividad para el usuario y formula tendencias en desviaciones mensuales. Documenta incidencias atípicas (e.g. reducciones de hidratación conectadas a bajas operacionales).</li>
+</ul>
+
+<h3 id="sec-5-3">5.3. Estadísticas y Análisis</h3>
+<p>Lector automatizado transversal categorizado por 3 solapas analíticas: Productividad, Finanzas y Hábitos.</p>
+<ul>
+    <li><b>Progreso Semanal (Histograma):</b> Renderiza barras comparativas para computar días o transacciones terminadas por día de manera estrictamente visual y matemática.</li>
+    <li><b>Actividad Anual (Estilo GitHub):</b> Estructura volumétrica en matriz ("Heat Map"). Las retículas oscuras delatan inactividad, y las tonalidades crecientes en verde confirman la alta operatividad (densidad de data ejecutada) de cada día con la app.</li>
+</ul>
+
+<h2 id="sec-6">6. Perfil de Usuario y Notificaciones</h2>
+
+<h3 id="sec-6-1">6.1. Mi Perfil (Configuración del Motor IAM)</h3>
+<p>Controlador maestro de credenciales, configuración UI e identidad del usuario.</p>
+<ul>
+    <li><b>Información Personal (Nombre Completo y Buscar Foto):</b> Parametrización para identificar al usuario local, inyectando el nombre universal. El botón de búsqueda (`Buscar...`) enruta localmente una captura `.png` hacia las interfaces nativas.</li>
+    <li><b>Configuración de IA (Groq API Key):</b> Entorno de credenciales donde debes volcar el token oculto. Se integra un ícono ocular (ojo) para alternar el ocultamiento del código. Sin esta credencial, los módulos predictivos y asistentes de escritura quedarán inoperativos.<br><br>
+    <b>Procedimiento Técnico para Obtención e Inyección de API Key:</b>
+        <ol>
+            <li>Accede externamente vía navegador a la consola de desarrolladores: <a href="https://console.groq.com/" target="_blank">https://console.groq.com/</a> y dirígete al panel "API Keys".</li>
+            <li>Autentícate con una cuenta válida. El servicio base de Groq no requiere pago adelantado.</li>
+            <li>Localiza y presiona el botón operativo superior derecho <b>"Create API Key"</b>.</li>
+            <li>Asigna un nombre técnico de entorno (ej. <i>Planificador Desktop</i>) y confirma la generación.</li>
+            <li>El sistema emitirá un string alfanumérico único. Debes <b>copiarlo de inmediato al portapapeles</b> (la arquitectura del sistema prohíbe visualizarlo en el futuro por seguridad).</li>
+            <li>Regresa a la ventana "Mi Perfil" en el Planificador, y pega la cadena textualmente (sin espacios erráticos) dentro del recuadro de texto oculto.</li>
+            <li>Presiona obligatoriamente el botón <b>"Guardar Cambios"</b> en el rincón inferior izquierdo. Posteriormente presiona <b>"Probar Conexión AI"</b> para validar asíncronamente con el canal externo que la comunicación fue exitosa.</li>
+        </ol>
+    </li>
+    <li><b>Preferencias / Tema de la Interfaz:</b> Desplegable modular que dicta el patrón de colores que revestirán toda la solución (Ej. "Azul Profundo" o "Tema Oscuro").</li>
+    <li><b>Botones Funcionales:</b> El botón "Guardar Cambios" sobreescribe las credenciales; por su parte el módulo "Probar Conexión AI" efectúa lo que se designa como un Ping/Test en red hacia la API para validar la legitimidad sin necesidad de invocar ninguna orden de creación.</li>
+</ul>
+
+<h3 id="sec-6-2">6.2. Notificaciones</h3>
+<p>El panel con icono de campana es un subsistema programado transversalmente para emitir o archivar los límites preestablecidos en las diversas tareas de los subsistemas y compromisos incrustados, actuando como centinela en background de tu actividad temporal impuesta.</p>
+
+<hr style="margin-top: 40pt; margin-bottom: 24pt;">
+
+<h2 id="sec-7">7. Créditos y Autoría Institucional</h2>
+<p>El "Planificador Universal" y la presente arquitectura documental han sido estructurados metodológicamente bajo estrictos estándares de precisión operativa y rigor técnico.</p>
+<ul>
+    <li><b>Arquitectura de Software y Liderazgo de Desarrollo:</b> Ing. Fernando Ardón (Especialista en Gestión Técnica, Automatización y Transformación Digital).</li>
+    <li><b>Dirección de IA y Soporte Algorítmico:</b> Subsistema Avanzado Antigravity (Gemini).</li>
+    <li><b>Localización e Implementación Institucional:</b> Honduras, 2026.</li>
+</ul>
+<p><em>Este ecosistema de software fue diseñado para erradicar la fricción en la organización de datos, integrando la eficiencia local con inteligencia predictiva universal.</em></p>
+
+<p style="text-align: center; margin-top: 30pt;"><strong>Fin de Documentación y Diccionario de Utilidad Operacional.</strong></p>
+</body>
+</html>

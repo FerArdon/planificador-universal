@@ -2,6 +2,7 @@ import flet as ft
 import asyncio
 from datetime import datetime
 from database import PomodoroSession, Tarea
+from utils.snack import show_snack
 
 # ── Duraciones configurables (segundos) ─────────────────────────────────────
 FOCUS_SECS               = 25 * 60
@@ -333,7 +334,7 @@ class PomodoroView(ft.Container):
         # ── 1. Notificación in-app (SnackBar) ────────────────────────────────
         color = STATES[self.mode]["color"]
         try:
-            self._pg.open(ft.SnackBar(
+            show_snack(self._pg, ft.SnackBar(
                 content=ft.Row([
                     ft.Icon(ft.icons.TIMER_OUTLINED, color="white"),
                     ft.Column([

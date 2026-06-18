@@ -7,6 +7,21 @@ import shutil
 
 Base = declarative_base()
 
+# ── Ruta absoluta de la base de datos ────────────────────────────────────────
+# Funciona tanto en desarrollo (script Python) como en producción (PyInstaller)
+import sys as _sys
+
+def _get_db_dir() -> str:
+    if getattr(_sys, "frozen", False):
+        # Empaquetado con PyInstaller / flet pack → directorio del .exe
+        return os.path.dirname(_sys.executable)
+    # Desarrollo → directorio de este mismo archivo
+    return os.path.dirname(os.path.abspath(__file__))
+
+_DB_DIR  = _get_db_dir()
+_DB_PATH = os.path.join(_DB_DIR, "planificador_universal.db")
+# ─────────────────────────────────────────────────────────────────────────────
+
 # --- TABLAS DE COLABORACIÓN ---
 
 class Equipo(Base):
@@ -224,7 +239,10 @@ Session = sessionmaker()
 
 def init_db(timeout=5.0):
     global engine
-    engine = create_engine('sqlite:///planificador_universal.db', connect_args={'timeout': timeout})
+    engine = create_engine(
+        f"sqlite:///{_DB_PATH}",
+        connect_args={"timeout": timeout}
+    )
     Base.metadata.create_all(engine)
     Session.configure(bind=engine)
 
@@ -233,8 +251,8 @@ def get_session():
 
 # MOTOR DE BACKUP
 def create_backup():
-    db_name = 'planificador_universal.db'
-    backup_folder = 'backups'
+    db_name = _DB_PATH
+    backup_folder = os.path.join(_DB_DIR, "backups")
     if not os.path.exists(backup_folder):
         os.makedirs(backup_folder)
     

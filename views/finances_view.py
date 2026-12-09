@@ -100,10 +100,18 @@ class FinancesView(ft.Container):
             add_button
         ], spacing=10, wrap=True)
         
-        # Lista de transacciones
+        # Lista de transacciones (paginada: se cargan de 20 en 20)
+        self.pagina_size = 20
+        self.visible_count = self.pagina_size
         self.transacciones_list = ft.Column(spacing=10, scroll=ft.ScrollMode.AUTO)
+        self.cargar_mas_btn = ft.OutlinedButton(
+            "Cargar más",
+            icon=ft.icons.EXPAND_MORE,
+            on_click=self._cargar_mas,
+            visible=False,
+        )
         self.cargar_transacciones()
-        
+
         # Contenido
         self.content = ft.Column([
             header,
@@ -117,6 +125,8 @@ class FinancesView(ft.Container):
             ft.Text("Transacciones Recientes", size=18, weight=ft.FontWeight.BOLD, color=theme["text_primary"]),
             ft.Container(height=10),
             self.transacciones_list,
+            ft.Container(height=10),
+            ft.Row([self.cargar_mas_btn], alignment=ft.MainAxisAlignment.CENTER),
         ], scroll=ft.ScrollMode.AUTO, spacing=0)
     
     def calcular_balance(self):
@@ -131,9 +141,11 @@ class FinancesView(ft.Container):
     def cargar_transacciones(self):
         from database import Finanza
         self.transacciones_list.controls.clear()
-        
-        transacciones = self.db.query(Finanza).filter(Finanza.user_id == self.user.id).order_by(Finanza.fecha.desc()).limit(20).all()
-        
+
+        base_query = self.db.query(Finanza).filter(Finanza.user_id == self.user.id)
+        total = base_query.count()
+        transacciones = base_query.order_by(Finanza.fecha.desc()).limit(self.visible_count).all()
+
         if not transacciones:
             self.transacciones_list.controls.append(
                 ft.Text("No hay transacciones registradas", color=self.theme["text_secondary"], italic=True)
@@ -141,6 +153,20 @@ class FinancesView(ft.Container):
         else:
             for trans in transacciones:
                 self.transacciones_list.controls.append(self._crear_transaccion_card(trans))
+
+        restantes = total - len(transacciones)
+        self.cargar_mas_btn.visible = restantes > 0
+        self.cargar_mas_btn.content = f"Cargar más ({restantes} restantes)" if restantes > 0 else "Cargar más"
+        try:
+            if self.cargar_mas_btn.page:
+                self.cargar_mas_btn.update()
+        except RuntimeError:
+            pass  # el control aún no se agregó a la página (primera carga en __init__)
+
+    def _cargar_mas(self, e):
+        self.visible_count += self.pagina_size
+        self.cargar_transacciones()
+        self._pg.update()
     
     def _crear_transaccion_card(self, trans):
         es_ingreso = trans.tipo == "Ingreso"

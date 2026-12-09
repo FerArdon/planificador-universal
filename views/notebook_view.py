@@ -50,7 +50,7 @@ class NotebookView(ft.Container):
         self.content = ft.Column([
             header,
             ft.Container(height=20),
-            self.nota_input,
+            ft.Row([self.nota_input]),
             ft.Container(height=10),
             save_button,
             ft.Container(height=20),

@@ -32,6 +32,7 @@ class NotebookView(ft.Container):
             multiline=True,
             min_lines=3,
             max_lines=5,
+            expand=True,
         )
         
         save_button = ft.Button(

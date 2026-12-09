@@ -50,3 +50,6 @@ _archivo_sin_usar/
 
 # ── Configuración local con API keys en texto plano ──────────────────
 app_settings.json
+
+# ── Secreto del servidor de licencias (service_role de Supabase) ─────
+license_server_secret.json

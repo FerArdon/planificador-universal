@@ -87,13 +87,41 @@ def is_activated() -> bool:
     return stored_fp == current_fp
 
 
-def activate(key: str) -> bool:
-    """Activa la app con la clave dada y la amarra a este equipo. Retorna True si fue exitosa."""
-    if validate_license(key):
-        storage.set(_STORAGE_KEY, key.strip().upper())
-        storage.set(_STORAGE_MACHINE_KEY, _machine_fingerprint())
-        return True
-    return False
+def activate(key: str) -> tuple[bool, str]:
+    """Activa la app con la clave dada y la amarra a este equipo.
+
+    Requiere internet SOLO en este momento (para registrar el equipo en el
+    servidor de licencias y aplicar el límite de equipos por clave). Una vez
+    activada, is_activated() vuelve a ser 100% offline para el uso diario.
+
+    Retorna (True, "activated"/"already_active_here") si fue exitosa, o
+    (False, motivo) en caso contrario. Motivos posibles:
+      - "invalid_key": la clave no es auténtica.
+      - "no_internet": no se pudo contactar al servidor de licencias.
+      - "not_found": la clave es válida criptográficamente pero no está
+        registrada en el servidor (ej. clave emitida antes de migrar a
+        este sistema -- hay que darla de alta ahí).
+      - "device_limit_reached": ya se alcanzó el máximo de equipos
+        permitidos para esta clave.
+    """
+    if not validate_license(key):
+        return False, "invalid_key"
+
+    key = key.strip().upper()
+    fp = _machine_fingerprint()
+
+    from license_server import activate_on_server, LicenseServerError
+    try:
+        result = activate_on_server(key, fp)
+    except LicenseServerError:
+        return False, "no_internet"
+
+    if not result.get("ok"):
+        return False, result.get("reason", "rejected")
+
+    storage.set(_STORAGE_KEY, key)
+    storage.set(_STORAGE_MACHINE_KEY, fp)
+    return True, result.get("reason", "activated")
 
 
 def deactivate():

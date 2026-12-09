@@ -88,7 +88,8 @@ class ActivationView(ft.Container):
         self.activate_btn.text = "Verificando..."
         self.pg.update()
 
-        if license_manager.activate(key):
+        ok, reason = license_manager.activate(key)
+        if ok:
             self._set_status("¡Licencia activada correctamente!", error=False)
             self.pg.update()
             import time
@@ -97,7 +98,13 @@ class ActivationView(ft.Container):
         else:
             self.activate_btn.disabled = False
             self.activate_btn.text = "Activar"
-            self._set_status("Clave inválida. Verifica e intenta de nuevo.", error=True)
+            mensajes = {
+                "invalid_key": "Clave inválida. Verifica e intenta de nuevo.",
+                "no_internet": "No se pudo conectar al servidor de licencias. Revisa tu conexión a internet e intenta de nuevo.",
+                "not_found": "Esta clave no está registrada. Contacta al proveedor.",
+                "device_limit_reached": "Esta licencia ya alcanzó el máximo de equipos permitidos. Contacta al proveedor.",
+            }
+            self._set_status(mensajes.get(reason, "No se pudo activar la licencia."), error=True)
             self.pg.update()
 
     def _set_status(self, msg: str, error: bool):

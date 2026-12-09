@@ -9,6 +9,7 @@ from datetime import datetime
 from tkinter import filedialog, messagebox, ttk
 
 from license_manager import generate_license, validate_license
+import license_server_admin
 
 BG = "#121212"
 PANEL = "#1E1E1E"
@@ -61,10 +62,21 @@ class App(tk.Tk):
                  font=("Segoe UI", 10)).pack(side="left", padx=(12, 6))
         self.qty = tk.Spinbox(ctl, from_=1, to=500, width=6, font=("Segoe UI", 11))
         self.qty.pack(side="left")
+        tk.Label(ctl, text="Máx. equipos/clave:", bg=PANEL, fg=FG,
+                 font=("Segoe UI", 10)).pack(side="left", padx=(16, 6))
+        self.max_devices = tk.Spinbox(ctl, from_=1, to=20, width=4, font=("Segoe UI", 11))
+        self.max_devices.pack(side="left")
         tk.Button(ctl, text="Generar", command=self.generate, bg=GOLD, fg="#000",
                   font=("Segoe UI", 10, "bold"), relief="flat", padx=16).pack(side="left", padx=12)
         tk.Button(ctl, text="Limpiar", command=self.clear, bg="#333", fg=FG,
                   relief="flat", padx=12).pack(side="left")
+
+        if not license_server_admin.is_configured():
+            tk.Label(
+                self, text="⚠ Servidor de licencias no configurado — las claves se generan "
+                           "pero NO se registran (no podrán activarse hasta configurar license_server_admin.py).",
+                bg=BG, fg="#E0A030", font=("Segoe UI", 9), wraplength=580, justify="left"
+            ).pack(fill="x", padx=20, pady=(0, 4))
 
         lst = tk.Frame(self, bg=BG)
         lst.pack(fill="both", expand=True, padx=20, pady=4)
@@ -100,12 +112,33 @@ class App(tk.Tk):
         except ValueError:
             messagebox.showerror("Cantidad inválida", "Escribe un número entre 1 y 500.")
             return
+        try:
+            max_dev = max(1, min(20, int(self.max_devices.get())))
+        except ValueError:
+            max_dev = 1
+
+        registradas = 0
+        fallidas = 0
         for _ in range(n):
             key = generate_license()
             assert validate_license(key)
             self.listbox.insert("end", key)
+            if license_server_admin.is_configured():
+                try:
+                    if license_server_admin.register_license(key, max_devices=max_dev):
+                        registradas += 1
+                    else:
+                        fallidas += 1
+                except Exception:
+                    fallidas += 1
         self.listbox.see("end")
-        self.status.config(text=f"{n} clave(s) generada(s). Total: {self.listbox.size()}")
+
+        if not license_server_admin.is_configured():
+            self.status.config(text=f"{n} clave(s) generada(s) (SIN registrar: configura license_server_admin.py).")
+        elif fallidas:
+            self.status.config(text=f"{n} generada(s): {registradas} registradas en servidor, {fallidas} fallaron.")
+        else:
+            self.status.config(text=f"{n} clave(s) generada(s) y registradas en servidor (máx. {max_dev} equipo(s) c/u). Total: {self.listbox.size()}")
 
     def clear(self):
         self.listbox.delete(0, "end")

@@ -36,6 +36,7 @@ class LoginView(ft.Container):
         
         self.content = ft.Container(
             content=ft.Column([
+                ft.Image(src="logo.png", width=80, height=80, fit=ft.BoxFit.CONTAIN),
                 ft.Text("Bienvenido de nuevo", size=28, weight="bold", color=theme["text_primary"]),
                 ft.Text("Ingresa tus credenciales para continuar", color=theme["text_secondary"]),
                 ft.Container(height=20),

@@ -103,7 +103,7 @@ class NotebookView(ft.Container):
             self.nota_input.value = ""
             self.cargar_notas()
             
-            self._pg.open(ft.SnackBar(content=ft.Text("✅ Nota guardada"), bgcolor=self.theme["success"]))
+            self._pg.show_dialog(ft.SnackBar(content=ft.Text("✅ Nota guardada"), bgcolor=self.theme["success"]))
 
     def eliminar_nota(self, nota):
         self.db.delete(nota)

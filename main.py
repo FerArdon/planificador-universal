@@ -1,3 +1,17 @@
+import os
+import sys
+
+# Los print() con emojis fallan con la codificación cp1252 de Windows (o sin consola).
+for _name in ("stdout", "stderr"):
+    _s = getattr(sys, _name)
+    if _s is None:
+        setattr(sys, _name, open(os.devnull, "w", encoding="utf-8"))
+    else:
+        try:
+            _s.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
 import flet as ft
 
 # ── Patch de compatibilidad de iconos ────────────────────────────────────────
@@ -24,6 +38,8 @@ from views.tasks_view import TasksView
 from views.journal_view import JournalView
 from views.finances_view import FinancesView
 from views.notebook_view import NotebookView
+from views.activation_view import ActivationView
+import license_manager
 from views.login_view import LoginView
 from views.register_view import RegisterView
 from views.profile_view import ProfileView
@@ -48,9 +64,8 @@ import asyncio
 def main(page: ft.Page):
     # Configuración base
     page.title = "Planificador Universal"
-    page.bgcolor = "#1a1a1a"
     page.padding = 0
-    page.theme_mode = ft.ThemeMode.DARK
+    page.theme_mode = ft.ThemeMode.SYSTEM
     # Ícono de la ventana
     try:
         page.window.icon = "icon.ico"
@@ -62,8 +77,17 @@ def main(page: ft.Page):
         pass
 
     # Inicializar tema
-    app_theme = AppTheme("gold")
+    def _system_theme_name():
+        return "light" if page.platform_brightness == ft.Brightness.LIGHT else "dark"
+
+    def _resolve_theme(mode=None):
+        # mode: "system" | "light" | "dark" (preferencia guardada por el usuario)
+        mode = mode or local_storage.get("theme_mode") or "system"
+        return mode if mode in ("light", "dark") else _system_theme_name()
+
+    app_theme = AppTheme(_resolve_theme())
     theme = app_theme.current
+    page.bgcolor = theme["bg_dark"]
 
     state = {
         "user":         None,
@@ -93,10 +117,24 @@ def main(page: ft.Page):
     # ─────────────────────────────────────────────────────────────────────────
 
     def change_theme(theme_name):
+        if theme_name in ("system", "light", "dark"):
+            local_storage.set("theme_mode", theme_name)
+            theme_name = _resolve_theme(theme_name)
         state["app_theme"].change_theme(theme_name)
         state["theme"] = state["app_theme"].current
-        build_app_layout()
-        navigate_to(state["current_view"])
+        page.bgcolor = state["theme"]["bg_dark"]
+        if state["user"]:
+            build_app_layout()
+            navigate_to(state["current_view"])
+        else:
+            page.update()
+
+    def on_system_theme_change(e):
+        name = _resolve_theme()
+        if name != state["app_theme"].current_name:
+            change_theme(name)
+
+    page.on_platform_brightness_change = on_system_theme_change
 
     def logout():
         # Detener servicio de notificaciones antes de limpiar sesión
@@ -143,6 +181,9 @@ def main(page: ft.Page):
                 toggle_zen_mode()
             elif e.key == "Escape":
                 command_palette.visible = False
+                if onboarding.visible:
+                    finish_tour()
+                    onboarding.visible = False
                 page.update()
 
         page.on_keyboard_event = on_keyboard
@@ -326,32 +367,52 @@ def main(page: ft.Page):
     # Arranque: sesión persistente o flujo de login
     # ─────────────────────────────────────────────────────────────────────────
 
-    stored_user_id = local_storage.get("user_id")
-    if stored_user_id:
-        user = state["db"].query(User).filter(User.id == stored_user_id).first()
-        if user:
-            state["user"] = user
+    def start_app():
+        stored_user_id = local_storage.get("user_id")
+        if stored_user_id:
+            user = state["db"].query(User).filter(User.id == stored_user_id).first()
+            if user:
+                state["user"] = user
 
-            # Cargar API Key guardada
-            stored_key = local_storage.get("GEMINI_API_KEY")
-            if stored_key:
-                set_api_key(stored_key)
+                # Cargar API Key guardada
+                stored_key = local_storage.get("GEMINI_API_KEY")
+                if stored_key:
+                    set_api_key(stored_key)
 
-            # ── FIX: constructor con args correctos + arrancar el loop ────────
-            state["notif_service"] = NotificationService(
-                page, user, state["theme"], navigate_to
-            )
-            page.run_task(state["notif_service"].start)
-            # ──────────────────────────────────────────────────────────────────
+                # ── FIX: constructor con args correctos + arrancar el loop ────────
+                state["notif_service"] = NotificationService(
+                    page, user, state["theme"], navigate_to
+                )
+                page.run_task(state["notif_service"].start)
+                # ──────────────────────────────────────────────────────────────────
 
-            GamificationService.initialize_achievements()
-            build_app_layout()
-            navigate_to("dashboard")
+                GamificationService.initialize_achievements()
+                build_app_layout()
+                navigate_to("dashboard")
+            else:
+                show_auth_flow()
         else:
             show_auth_flow()
+
+
+    def show_activation():
+        page.controls.clear()
+        page.controls.append(ft.Container(content=content_area, expand=True))
+        content_area.controls.clear()
+        content_area.controls.append(
+            ActivationView(page, state["theme"], start_app)
+        )
+        page.update()
+
+    if license_manager.is_activated():
+        start_app()
     else:
-        show_auth_flow()
+        show_activation()
 
 
 if __name__ == "__main__":
-    ft.run(main, assets_dir="assets")
+    _base = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    ft.run(main, assets_dir=os.path.join(_base, "assets"))
+    # Al cerrar la ventana, salir ya: hilos de red pendientes (IA) dejarían el proceso colgado
+    sys.stdout.flush()
+    os._exit(0)

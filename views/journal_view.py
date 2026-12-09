@@ -30,8 +30,9 @@ class JournalView(ft.Container):
             border_color=theme["accent"],
             color=theme["text_primary"],
             multiline=True,
-            min_lines=5,
-            max_lines=10,
+            min_lines=8,
+            max_lines=16,
+            expand=True,  # ocupa todo el ancho de la fila
         )
         
         save_button = ft.Button(
@@ -61,7 +62,7 @@ class JournalView(ft.Container):
             ft.Container(height=20),
             ft.Text("Nueva Entrada", size=18, weight=ft.FontWeight.BOLD, color=theme["text_primary"]),
             ft.Container(height=10),
-            self.entrada_input,
+            ft.Row([self.entrada_input]),
             ft.Container(height=10),
             button_row,
             ft.Container(height=30),

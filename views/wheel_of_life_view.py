@@ -136,7 +136,7 @@ class WheelOfLifeView(ft.Container):
         if self.comparacion_values:
             comp_values = self.comparacion_values + [self.comparacion_values[0]]
             self.ax.plot(angles, comp_values, color=self.theme["accent"], linewidth=2, linestyle="--", label="Anterior")
-            self.ax.legend(loc='upper right', bbox_to_anchor=(1.3, 1.1), fontsize='small', facecolor=self.theme["bg_medium"], labelcolor='white')
+            self.ax.legend(loc='upper right', bbox_to_anchor=(1.3, 1.1), fontsize='small', facecolor=self.theme["bg_medium"], labelcolor=self.theme["text_primary"])
         
         self.ax.set_yticklabels([])
         self.ax.set_xticks(angles[:-1])
@@ -219,7 +219,7 @@ class WheelOfLifeView(ft.Container):
                 ft.TextButton("Limpiar Comparación", icon=ft.icons.LAYERS_CLEAR, on_click=lambda _: self._limpiar_comparacion())
             ]
         )
-        self._pg.open(self._current_dialog)
+        self._pg.show_dialog(self._current_dialog)
 
     def _cargar_comparacion(self, ev):
         self.comparacion_values = [
@@ -228,7 +228,7 @@ class WheelOfLifeView(ft.Container):
         ]
         self._update_chart()
         self._close_dialog()
-        self._pg.open(ft.SnackBar(content=ft.Text(f"Comparando con evaluación de {ev.fecha.strftime('%d/%m/%Y')}")))
+        self._pg.show_dialog(ft.SnackBar(content=ft.Text(f"Comparando con evaluación de {ev.fecha.strftime('%d/%m/%Y')}")))
 
     def _limpiar_comparacion(self):
         self.comparacion_values = None
@@ -237,4 +237,4 @@ class WheelOfLifeView(ft.Container):
 
     def _close_dialog(self):
         if hasattr(self, "_current_dialog") and self._current_dialog:
-            self._pg.close(self._current_dialog)
+            self._pg.pop_dialog()

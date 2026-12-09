@@ -22,6 +22,64 @@ def set_api_key(key):
     _dynamic_api_key = key
     _cached_best_model = None # Reset cache on new key
 
+_gemini_mode = {}  # key -> "studio" | "vertex" (se detecta con una llamada real)
+
+def _gemini_client(key, mode=None):
+    # Las claves "AQ." pueden ser de AI Studio o de Vertex Express: se prueba cuál sirve
+    mode = mode or _gemini_mode.get(key) or "studio"
+    from google.genai import types
+    http = types.HttpOptions(timeout=45000)  # ms: evita hilos colgados que impiden cerrar la app
+    if mode == "vertex":
+        return genai.Client(vertexai=True, api_key=key, http_options=http)
+    return genai.Client(api_key=key, http_options=http)
+
+_FALLBACK_GEMINI = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite']
+_gemini_models_cache = {}  # key -> lista ordenada de modelos disponibles
+
+def _gemini_candidates(client, key):
+    """Modelos Gemini de texto disponibles para esta clave, el más reciente primero."""
+    if key in _gemini_models_cache:
+        return _gemini_models_cache[key]
+    import re
+    nombres = []
+    try:
+        for m in client.models.list():
+            n = (m.name or "").replace("models/", "")
+            acciones = getattr(m, "supported_actions", None) or []
+            if (n.startswith("gemini") and "flash" in n
+                    and (not acciones or "generateContent" in acciones)
+                    and not any(x in n for x in ("image", "tts", "live", "audio", "embedding", "thinking", "robotics", "computer", "exp", "preview"))):
+                nombres.append(n)
+    except Exception:
+        pass
+    def version(n):
+        m = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+        return (float(m.group(1)) if m else 0, "lite" not in n)
+    nombres = sorted(set(nombres), key=version, reverse=True)
+    lista = (nombres[:4] + [f for f in _FALLBACK_GEMINI if f not in nombres]) if nombres else list(_FALLBACK_GEMINI)
+    _gemini_models_cache[key] = lista
+    return lista
+
+def _is_model_unavailable(err):
+    e = str(err).lower()
+    return any(x in e for x in ("404", "not found", "no longer available", "503", "unavailable", "overloaded"))
+
+def _detect_gemini_mode(key):
+    """Devuelve (modo, error). Prueba AI Studio y luego Vertex Express con llamadas baratas."""
+    errores = []
+    for mode in (("studio", "vertex") if key.startswith("AQ.") else ("studio",)):
+        try:
+            client = _gemini_client(key, mode)  # referencia viva: si no, el GC cierra el cliente
+            if mode == "studio":
+                next(iter(client.models.list(config={'page_size': 1})), None)  # rápido (~0.4 s)
+            else:
+                client.models.generate_content(model=_FALLBACK_GEMINI[0], contents='ok')
+            _gemini_mode[key] = mode
+            return mode, None
+        except Exception as e:
+            errores.append(f"[{mode}] {e}")
+    return None, " | ".join(errores)
+
 def get_client():
     """Devuelve una tupla (cliente, tipo) donde tipo es 'gemini' o 'groq'"""
     global _dynamic_api_key
@@ -36,7 +94,9 @@ def get_client():
                 if not HAS_GENAI:
                     return None, "genai_missing"
                 try:
-                    return genai.Client(api_key=key), "gemini"
+                    if key.startswith("AQ.") and key not in _gemini_mode:
+                        _detect_gemini_mode(key)
+                    return _gemini_client(key), "gemini"
                 except:
                     return None, "error"
     return None, None
@@ -56,8 +116,9 @@ def validate_api_key(key):
         if not HAS_GENAI:
             return False, "La librería 'google-genai' no está instalada."
         try:
-            client = genai.Client(api_key=key)
-            client.models.list(config={'page_size': 1})
+            mode, err = _detect_gemini_mode(key)
+            if not mode:
+                raise Exception(err)
             return True, "Conexión exitosa a Gemini"
         except Exception as e:
             err_msg = str(e)
@@ -74,9 +135,25 @@ def find_best_model():
     
     key = _dynamic_api_key or os.environ.get("GEMINI_API_KEY", "")
     if key.startswith("gsk_"):
-        _cached_best_model = 'llama-3.3-70b-versatile'
+        preferidos = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b',
+                      'llama-3.1-8b-instant', 'openai/gpt-oss-20b']
+        elegido = None
+        try:
+            disponibles = [m.id for m in Groq(api_key=key.strip()).models.list().data]
+            elegido = next((m for m in preferidos if m in disponibles), None)
+            if not elegido:
+                elegido = next((m for m in disponibles
+                                if not any(x in m for x in ("whisper", "guard", "tts", "orpheus"))), None)
+        except Exception:
+            pass
+        _cached_best_model = elegido or preferidos[0]
     else:
-        _cached_best_model = 'gemini-1.5-flash'
+        try:
+            k = key.strip()
+            c = _gemini_client(k)  # referencia viva
+            _cached_best_model = _gemini_candidates(c, k)[0]
+        except Exception:
+            _cached_best_model = _FALLBACK_GEMINI[0]
     return _cached_best_model
 
 def ask_assistant(prompt, context=""):
@@ -102,10 +179,8 @@ def ask_assistant(prompt, context=""):
                 return "🧘 **Límite de cuota alcanzado en Groq**. Por favor, espera un momento."
             return f"Error en Groq: {e}"
     else:
-        models_to_try = [
-            'gemini-1.5-flash', 'models/gemini-1.5-flash', 'gemini-1.5-flash-001',
-            'gemini-1.5-pro', 'models/gemini-1.5-pro', 'gemini-pro', 'models/gemini-pro', 'gemini-2.0-flash'
-        ]
+        key = (_dynamic_api_key or os.environ.get("GEMINI_API_KEY", "")).strip()
+        models_to_try = _gemini_candidates(client, key)
         last_err = ""
         for model_name in models_to_try:
             try:
@@ -113,10 +188,16 @@ def ask_assistant(prompt, context=""):
                     model=model_name,
                     contents=f"Contexto: {context}\n\nPregunta de FER: {prompt}"
                 )
-                return response.text
+                if response.text:
+                    return response.text
+                last_err = "Respuesta vacía del modelo"
+                continue
             except Exception as e:
                 last_err = str(e)
-                if "404" in last_err or "not found" in last_err.lower():
+                if ("404" in last_err or "not found" in last_err.lower()
+                        or "503" in last_err or "UNAVAILABLE" in last_err
+                        or "overloaded" in last_err.lower()):
+                    time.sleep(1)
                     continue
                 if "429" in last_err or "RESOURCE_EXHAUSTED" in last_err:
                     return "🧘 **Límite de cuota alcanzado en Gemini**. Usa una API de Groq o espera."

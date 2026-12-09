@@ -1,3 +1,4 @@
+import asyncio
 import flet as ft
 from datetime import datetime
 from utils.snack import show_snack
@@ -121,16 +122,27 @@ class TasksView(ft.Container):
             self.cargar_tareas()
             self._pg.update()
 
-    def mejorar_titulo_ai(self, e):
+    async def mejorar_titulo_ai(self, e):
         boring_title = self.nueva_tarea_input.value.strip()
         if not boring_title:
             show_snack(self._pg, ft.SnackBar(content=ft.Text("Escribe algo primero para transformarlo.")))
             return
-            
-        show_snack(self._pg, ft.SnackBar(content=ft.Text("🪄 Transformando título...")))
+
+        show_snack(self._pg, ft.SnackBar(content=ft.Text("🪄 Transformando título... (puede tardar unos 10-15 s)")))
         from ai_core import ask_assistant
-        new_title = ask_assistant(f"Convierte este título de tarea aburrido '{boring_title}' en uno creativo y motivador para FER. Responde SOLO con el nuevo título.", "CONTEXTO: Estás ayudando a un ingeniero forestal y desarrollador a ser más productivo.")
-        self.nueva_tarea_input.value = new_title.strip().replace('"', '')
+        prompt = f"Convierte este título de tarea aburrido '{boring_title}' en uno creativo y motivador para FER. Responde SOLO con el nuevo título."
+        contexto = "CONTEXTO: Estás ayudando a un ingeniero forestal y desarrollador a ser más productivo."
+        try:
+            # Llamada de red bloqueante: en un hilo para no congelar la interfaz
+            new_title = await asyncio.to_thread(ask_assistant, prompt, contexto)
+        except Exception as ex:
+            new_title = f"Error: {ex}"
+
+        new_title = (new_title or "").strip().replace('"', '')
+        if not new_title or new_title.startswith(("Error", "Conecta", "Falta", "🧘")):
+            show_snack(self._pg, ft.SnackBar(content=ft.Text(f"❌ La IA no pudo mejorar el título. {new_title}"[:200]), bgcolor=self.theme["error"]))
+            return
+        self.nueva_tarea_input.value = new_title
         self._pg.update()
     
     def toggle_tarea(self, tarea):

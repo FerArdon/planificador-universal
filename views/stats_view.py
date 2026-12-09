@@ -119,7 +119,7 @@ class StatsView(ft.Container):
         ax.set_facecolor("none")
         colors = [self.theme["primary"], self.theme["info"], self.theme["accent"], self.theme["error"]]
         ax.pie(cat_data.values(), labels=cat_data.keys(), autopct="%1.1f%%",
-               colors=colors, textprops={"color": "white"})
+               colors=colors, textprops={"color": self.theme["text_primary"]})
         ax.set_title("Gastos por Categoría", color=self.theme["text_primary"])
 
         fig_trend, ax_trend = plt.subplots(figsize=(6, 4), facecolor="none")

@@ -38,7 +38,7 @@ class ActivationView(ft.Container):
             content=ft.Column(
                 [
                     ft.Image(
-                        src="logo_transparente_1774895068011.png",
+                        src="logo.png",
                         width=180,
                         height=180,
                         fit=ft.BoxFit.CONTAIN,

@@ -9,7 +9,7 @@ class OnboardingTour(ft.Container):
         
         self.visible = False
         self.expand = True
-        self.bgcolor = "rgba(0,0,0,0.85)"
+        self.bgcolor = ft.Colors.with_opacity(0.85, "#000000")
         self.padding = 40
         self.alignment = ft.Alignment(0, 0)
         
@@ -17,22 +17,22 @@ class OnboardingTour(ft.Container):
             {
                 "title": "Bienvenido a tu Planificador Pro",
                 "desc": "Este es tu centro de control de vida y productividad. ¿Listo para subir de nivel?",
-                "icon": "stars"
+                "icon": ft.Icons.STARS
             },
             {
                 "title": "Atajos de Teclado (Power User)",
                 "desc": "Usa Ctrl+K para abrir la Paleta de Comandos. Ctrl+N para nueva tarea y Ctrl+D para el Dashboard.",
-                "icon": ft.icons.KEYBOARD
+                "icon": ft.Icons.KEYBOARD
             },
             {
                 "title": "Inteligencia AI Predictiva",
                 "desc": "En la sección IA Predictiva, Gemini analiza tus finanzas y detecta patrones de burnout automáticamente.",
-                "icon": "analytics"
+                "icon": ft.Icons.ANALYTICS
             },
             {
                 "title": "Pomodoro con Enfoque",
                 "desc": "Escribe exactamente en qué vas a trabajar y deja que el reloj cuide tu tiempo y energía.",
-                "icon": ft.icons.TIMER
+                "icon": ft.Icons.TIMER
             }
         ]
         self.current_step = 0
@@ -48,12 +48,13 @@ class OnboardingTour(ft.Container):
                 ft.Text(step["desc"], size=16, color=self.theme["text_secondary"], text_align="center"),
                 ft.Container(height=30),
                 ft.Row([
-                    ft.TextButton("Omitir", on_click=self._finish),
+                    ft.TextButton(content=ft.Text("Omitir", color=self.theme["text_secondary"]), on_click=self._finish),
                     ft.Container(expand=True),
                     ft.ElevatedButton(
-                        "Siguiente" if self.current_step < len(self.steps)-1 else "¡Empezar ahora!",
+                        content=ft.Text(
+                            "Siguiente" if self.current_step < len(self.steps)-1 else "¡Empezar ahora!",
+                            color="black", weight="bold"),
                         bgcolor=self.theme["primary"],
-                        color="black",
                         on_click=self._next_step
                     )
                 ], alignment="center")
@@ -62,7 +63,7 @@ class OnboardingTour(ft.Container):
             padding=40,
             bgcolor=self.theme["bg_dark"],
             border_radius=20,
-            border=ft.border.all(2, self.theme["primary"])
+            border=ft.Border.all(2, self.theme["primary"])
         )
 
     def _next_step(self, e):

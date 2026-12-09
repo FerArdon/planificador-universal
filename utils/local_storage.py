@@ -16,7 +16,19 @@ def _load() -> dict:
         return {}
 
 
+def _unhide():
+    """Windows no permite abrir en modo escritura un archivo oculto."""
+    try:
+        import ctypes
+        attrs = ctypes.windll.kernel32.GetFileAttributesW(_STORAGE_FILE)
+        if attrs != -1 and attrs & 0x2:
+            ctypes.windll.kernel32.SetFileAttributesW(_STORAGE_FILE, attrs & ~0x2)
+    except Exception:
+        pass
+
+
 def _save(data: dict):
+    _unhide()
     with open(_STORAGE_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
 

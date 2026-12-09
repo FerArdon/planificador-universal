@@ -184,7 +184,7 @@ class FinancesView(ft.Container):
                 self.content.controls[2] = self._actualizar_balance_card()
                 self._pg.update()
             except ValueError:
-                self._pg.open(ft.SnackBar(content=ft.Text("Monto inválido")))
+                self._pg.show_dialog(ft.SnackBar(content=ft.Text("Monto inválido")))
     
     def eliminar_transaccion(self, trans):
         self.db.delete(trans)

@@ -41,6 +41,7 @@ class RegisterView(ft.Container):
         
         self.content = ft.Container(
             content=ft.Column([
+                ft.Image(src="logo.png", width=75, height=75, fit=ft.BoxFit.CONTAIN),
                 ft.Text("Crea tu cuenta", size=28, weight="bold", color=theme["text_primary"]),
                 ft.Text("Únete al planificador universal", color=theme["text_secondary"]),
                 ft.Container(height=20),

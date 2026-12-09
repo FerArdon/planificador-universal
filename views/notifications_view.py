@@ -111,7 +111,7 @@ class NotificationCenterView(ft.Container):
         n.notificada = False
         self.db.commit()
         self.load_notifications()
-        self._pg.open(ft.SnackBar(content=ft.Text(f"Pospuesto por {minutes} minutos")))
+        self._pg.show_dialog(ft.SnackBar(content=ft.Text(f"Pospuesto por {minutes} minutos")))
 
     def delete_notif(self, n):
         self.db.delete(n)

@@ -1,3 +1,4 @@
+import asyncio
 import flet as ft
 from database import User, get_session
 from ai_core import set_api_key, find_best_model, validate_api_key
@@ -22,7 +23,6 @@ class ProfileView(ft.Container):
         # File Picker initialization
         # FIX Flet 0.84: FilePicker ya no acepta on_result en constructor, se asigna como atributo
         self.file_picker = ft.FilePicker()
-        self.file_picker.on_result = self._on_file_picked
         # En Flet 0.23+ FilePicker debe ir en services, no en overlay
         if hasattr(self._pg, "services"):
             self._pg.services.append(self.file_picker)
@@ -32,7 +32,7 @@ class ProfileView(ft.Container):
         # Avatar Preview Container
         initial_content = ft.Text(user.username[0].upper(), size=40, weight="bold", color="black")
         if user.profile_pic:
-            initial_content = ft.Image(src=user.profile_pic, fit=ft.ImageFit.COVER, width=120, height=120)
+            initial_content = ft.Image(src=user.profile_pic, fit=ft.BoxFit.COVER, width=120, height=120)
             
         self.avatar_container = ft.Container(
             content=initial_content,
@@ -71,7 +71,7 @@ class ProfileView(ft.Container):
             icon=ft.icons.FOLDER_OPEN,
             bgcolor=self.theme["bg_light"],
             color=self.theme["text_primary"],
-            on_click=lambda _: self.file_picker.pick_files(allow_multiple=False, allowed_extensions=["png", "jpg", "jpeg", "gif"])
+            on_click=self._pick_photo
         )
 
         api_instructions = ft.Column([
@@ -91,17 +91,19 @@ class ProfileView(ft.Container):
             helper=ft.Text("Pega aquí tu llave de Groq (gsk_...) o Gemini", color=theme["text_secondary"], size=12)
         )
         
-        # Theme toggle (All 10+ themes)
-        from theme import AppTheme
-        theme_options = [ft.dropdown.Option(k, v["name"]) for k, v in AppTheme.THEMES.items()]
-        
+        # Selector de tema: Sistema / Claro / Oscuro
         self.theme_dropdown = ft.Dropdown(
             label="Tema de la Interfaz",
-            options=theme_options,
-            value=local_storage.get("user_theme") or "gold",
+            options=[
+                ft.dropdown.Option("system", "Sistema"),
+                ft.dropdown.Option("light", "Claro"),
+                ft.dropdown.Option("dark", "Oscuro"),
+            ],
+            value=local_storage.get("theme_mode") or "system",
             border_color=theme["accent"],
             color=theme["text_primary"],
             width=400,
+            on_select=self._on_theme_selected,
         )
         
         self.test_result = ft.Text("", color=theme["text_secondary"], size=12)
@@ -181,19 +183,31 @@ class ProfileView(ft.Container):
         show_snack(self._pg, ft.SnackBar(content=ft.Text("✅ Reporte Ejecutivo generado en la carpeta del proyecto."), bgcolor=self.theme["success"]))
 
     
-    def _on_file_picked(self, e):
-        if e.files and len(e.files) > 0:
-            file_path = e.files[0].path
+    def _on_theme_selected(self, e):
+        if self.on_change_theme:
+            self.on_change_theme(self.theme_dropdown.value)
+
+    async def _pick_photo(self, e):
+        # Flet 0.82: pick_files es async y devuelve la lista de archivos
+        files = await self.file_picker.pick_files(
+            allow_multiple=False,
+            file_type=ft.FilePickerFileType.IMAGE,
+        )
+        self._on_file_picked(files)
+
+    def _on_file_picked(self, files):
+        if files and len(files) > 0:
+            file_path = files[0].path
             self.profile_pic_input.value = file_path
             
             # Actualizar avatar visualmente
-            self.avatar_container.content = ft.Image(src=file_path, fit=ft.ImageFit.COVER, width=120, height=120)
+            self.avatar_container.content = ft.Image(src=file_path, fit=ft.BoxFit.COVER, width=120, height=120)
             self.avatar_container.update()
             
             show_snack(self._pg, ft.SnackBar(content=ft.Text("✅ Imagen seleccionada"), bgcolor=self.theme["success"]))
             self._pg.update()
 
-    def test_connection(self, e):
+    async def test_connection(self, e):
         self.test_result.value = "⏳ Probando conexión..."
         self.test_result.color = self.theme["text_secondary"]
         self.update()
@@ -206,19 +220,23 @@ class ProfileView(ft.Container):
             return
 
         try:
-            success, msg = validate_api_key(api_key)
+            # Llamadas de red bloqueantes: en un hilo para no congelar la interfaz
+            success, msg = await asyncio.to_thread(validate_api_key, api_key)
             if success:
-                model = find_best_model()
+                set_api_key(api_key)
+                model = await asyncio.to_thread(find_best_model)
                 self.test_result.value = f"✅ ¡Conexión exitosa! Usando: {model}"
                 self.test_result.color = self.theme["success"]
-                set_api_key(api_key)
             else:
                 self.test_result.value = f"❌ {msg}"
                 self.test_result.color = self.theme["error"]
         except Exception as ex:
             self.test_result.value = f"❌ Error: {str(ex)}"
             self.test_result.color = self.theme["error"]
-        self.update()
+        try:
+            self.update()
+        except Exception:
+            pass  # el usuario ya cambió de pestaña mientras se probaba
 
     def save_profile(self, e):
         try:
@@ -240,9 +258,8 @@ class ProfileView(ft.Container):
             self.success_text.value = "Perfil y API Key actualizados correctamente"
             
             # Solo actualizar el tema si realmente cambió (esto reconstruye la UI y lee de local_storage)
-            current_theme = local_storage.get("user_theme") or "gold"
-            if self.on_change_theme and self.theme_dropdown.value != current_theme:
-                self.on_change_theme(self.theme_dropdown.value)
+            if False:
+                pass
             else:
                 try:
                     if self._pg:

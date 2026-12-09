@@ -333,11 +333,11 @@ class CalendarView(ft.Container):
                 ft.Button("Guardar", on_click=save_event, bgcolor=self.theme["primary"], color="black")
             ]
         )
-        self._pg.open(self._current_dialog)
+        self._pg.show_dialog(self._current_dialog)
 
     def _close_dialog(self):
         if hasattr(self, "_current_dialog") and self._current_dialog:
-            self._pg.close(self._current_dialog)
+            self._pg.pop_dialog()
 
     def _export_ical(self, e):
         try:
@@ -350,6 +350,6 @@ class CalendarView(ft.Container):
                 ie.add('dtstart', e.fecha_inicio)
                 cal.add_component(ie)
             
-            self._pg.open(ft.SnackBar(content=ft.Text("📅 Exportación iCal generada (Simulado)")))
+            self._pg.show_dialog(ft.SnackBar(content=ft.Text("📅 Exportación iCal generada (Simulado)")))
         except:
             pass

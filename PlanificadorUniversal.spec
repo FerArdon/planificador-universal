@@ -6,7 +6,7 @@ a = Analysis(
     pathex=[],
     binaries=[],
     datas=[('assets', 'assets')],
-    hiddenimports=['sqlalchemy.dialects.sqlite', 'openpyxl', 'matplotlib', 'google.generativeai', 'bcrypt', 'icalendar', 'reportlab', 'reportlab.graphics.barcode.code128', 'reportlab.graphics.barcode.code39', 'reportlab.graphics.barcode.eanbc', 'reportlab.graphics.barcode.qr', 'reportlab.graphics.barcode.usps'],
+    hiddenimports=['sqlalchemy.dialects.sqlite', 'openpyxl', 'xlsxwriter', 'matplotlib', 'numpy', 'google.genai', 'groq', 'bcrypt', 'icalendar', 'plyer', 'plyer.platforms.win.notification', 'reportlab', 'reportlab.graphics.barcode.code128', 'reportlab.graphics.barcode.code39', 'reportlab.graphics.barcode.eanbc', 'reportlab.graphics.barcode.qr', 'reportlab.graphics.barcode.usps'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -32,7 +32,6 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    version='C:\\Users\\frard\\AppData\\Local\\Temp\\0220baa7-85d6-4f37-bf75-59a5c87224bf',
     icon=['assets\\icon.ico'],
 )
 coll = COLLECT(

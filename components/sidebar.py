@@ -140,7 +140,7 @@ class Sidebar(ft.Container):
         # Logo/Header
         header = ft.Container(
             content=ft.Column([
-                ft.Icon(ft.icons.STARS, color=theme["primary"], size=40),
+                ft.Image(src="logo.png", width=44, height=44, fit=ft.BoxFit.CONTAIN),
                 ft.Text("Planificador", size=20, weight=ft.FontWeight.BOLD, color=theme["text_primary"]),
                 ft.Text("Universal", size=12, color=theme["text_secondary"]),
             ], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=5),

@@ -67,7 +67,23 @@ class FinancesView(ft.Container):
             color=theme["text_primary"],
             width=150
         )
-        
+
+        self.categoria_dropdown = ft.Dropdown(
+            hint_text="Categoría",
+            options=[
+                ft.dropdown.Option("Alimentación"),
+                ft.dropdown.Option("Transporte"),
+                ft.dropdown.Option("Vivienda"),
+                ft.dropdown.Option("Salud"),
+                ft.dropdown.Option("Entretenimiento"),
+                ft.dropdown.Option("Salario"),
+                ft.dropdown.Option("Otro"),
+            ],
+            border_color=theme["accent"],
+            color=theme["text_primary"],
+            width=170
+        )
+
         add_button = ft.Button(
             "Agregar",
             icon=ft.icons.ADD,
@@ -80,6 +96,7 @@ class FinancesView(ft.Container):
             self.descripcion_input,
             self.monto_input,
             self.tipo_dropdown,
+            self.categoria_dropdown,
             add_button
         ], spacing=10, wrap=True)
         
@@ -138,7 +155,7 @@ class FinancesView(ft.Container):
                 ),
                 ft.Column([
                     ft.Text(trans.descripcion, color=self.theme["text_primary"], weight=ft.FontWeight.W_500),
-                    ft.Text(fecha_str, color=self.theme["text_secondary"], size=12),
+                    ft.Text(f"{fecha_str} · {trans.categoria or 'Otro'}", color=self.theme["text_secondary"], size=12),
                 ], expand=True, spacing=5),
                 ft.Text(
                     f"${trans.monto:,.2f}",
@@ -149,7 +166,7 @@ class FinancesView(ft.Container):
                 ft.IconButton(
                     icon=ft.icons.DELETE_OUTLINE,
                     icon_color=self.theme["error"],
-                    on_click=lambda e, t=trans: self.eliminar_transaccion(t)
+                    on_click=lambda e, t=trans: self._confirm_eliminar_transaccion(t)
                 )
             ], spacing=15, alignment=ft.MainAxisAlignment.START),
             bgcolor=self.theme["bg_medium"],
@@ -168,15 +185,17 @@ class FinancesView(ft.Container):
                     descripcion=self.descripcion_input.value.strip(),
                     monto=float(self.monto_input.value),
                     tipo=self.tipo_dropdown.value,
+                    categoria=self.categoria_dropdown.value or "Otro",
                     user_id=self.user.id
                 )
                 self.db.add(nueva)
                 self.db.commit()
-                
+
                 # Limpiar campos
                 self.descripcion_input.value = ""
                 self.monto_input.value = ""
                 self.tipo_dropdown.value = None
+                self.categoria_dropdown.value = None
                 
                 # Recargar
                 self.cargar_transacciones()
@@ -186,6 +205,21 @@ class FinancesView(ft.Container):
             except ValueError:
                 self._pg.show_dialog(ft.SnackBar(content=ft.Text("Monto inválido")))
     
+    def _confirm_eliminar_transaccion(self, trans):
+        def confirmar(e):
+            self._pg.pop_dialog()
+            self.eliminar_transaccion(trans)
+
+        dialog = ft.AlertDialog(
+            title=ft.Text("¿Eliminar transacción?"),
+            content=ft.Text(f"\"{trans.descripcion}\" por ${trans.monto:,.2f}. Esta acción no se puede deshacer."),
+            actions=[
+                ft.TextButton("Cancelar", on_click=lambda e: self._pg.pop_dialog()),
+                ft.Button("Eliminar", bgcolor=self.theme["error"], color="white", on_click=confirmar),
+            ],
+        )
+        self._pg.show_dialog(dialog)
+
     def eliminar_transaccion(self, trans):
         self.db.delete(trans)
         self.db.commit()

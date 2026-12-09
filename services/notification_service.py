@@ -9,20 +9,27 @@ class NotificationService:
     Servicio de notificaciones en segundo plano.
 
     Uso en main.py:
-        notif_service = NotificationService(page, user, theme, navigate_to)
+        notif_service = NotificationService(page, user, state, navigate_to)
         page.run_task(notif_service.start)
 
     Para detenerlo (p.ej. al cerrar sesión):
         notif_service.stop()
     """
 
-    def __init__(self, page, user, theme, on_navigate):
+    def __init__(self, page, user, state, on_navigate):
         self.page        = page
         self.user        = user
-        self.theme       = theme
+        # Se guarda el dict "state" completo (no state["theme"] por valor): así,
+        # cuando el usuario cambia de tema en caliente, los toasts siguen el
+        # tema actual en vez de quedarse con el que había al iniciar sesión.
+        self.state       = state
         self.on_navigate = on_navigate
         self.running     = True
         self._last_hydration_check = datetime.now()
+
+    @property
+    def theme(self):
+        return self.state["theme"]
 
     # ─────────────────────────────────────────────────────────────────────────
     # Loop principal

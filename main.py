@@ -160,7 +160,7 @@ def main(page: ft.Page):
 
         # ── FIX: constructor con args correctos + arrancar el loop ───────────
         state["notif_service"] = NotificationService(
-            page, user, state["theme"], navigate_to
+            page, user, state, navigate_to
         )
         page.run_task(state["notif_service"].start)
         # ─────────────────────────────────────────────────────────────────────
@@ -387,7 +387,7 @@ def main(page: ft.Page):
 
                 # ── FIX: constructor con args correctos + arrancar el loop ────────
                 state["notif_service"] = NotificationService(
-                    page, user, state["theme"], navigate_to
+                    page, user, state, navigate_to
                 )
                 page.run_task(state["notif_service"].start)
                 # ──────────────────────────────────────────────────────────────────

@@ -168,10 +168,10 @@ class HabitsView(ft.Container):
                 self.db.add(new_h)
                 self.db.commit()
                 self.cargar_habitos()
-                self._pg.dialog.open = False
+                self._close_dialog()
                 self._pg.update()
 
-        self._pg.dialog = ft.AlertDialog(
+        self._current_dialog = ft.AlertDialog(
             title=ft.Text("Nuevo Hábito"),
             content=ft.Column([nombre_field, cat_dropdown], tight=True),
             actions=[
@@ -179,9 +179,7 @@ class HabitsView(ft.Container):
                 ft.Button("Crear", on_click=save_habit, bgcolor=self.theme["primary"], color="black")
             ]
         )
-        self._pg.dialog.open = True
-        self._pg.update()
+        self._pg.show_dialog(self._current_dialog)
 
     def _close_dialog(self):
-        self._pg.dialog.open = False
-        self._pg.update()
+        self._pg.pop_dialog()

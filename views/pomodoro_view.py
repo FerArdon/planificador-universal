@@ -103,6 +103,24 @@ class PomodoroView(ft.Container):
             ),
         ], alignment="center", spacing=20)
 
+        # Duraciones configurables (solo editables mientras el timer está detenido)
+        self.focus_min_input = ft.TextField(
+            label="Enfoque (min)", value=str(FOCUS_SECS // 60), width=110,
+            keyboard_type=ft.KeyboardType.NUMBER, on_change=self._on_duration_change,
+        )
+        self.short_break_min_input = ft.TextField(
+            label="Descanso corto (min)", value=str(SHORT_BREAK_SECS // 60), width=140,
+            keyboard_type=ft.KeyboardType.NUMBER, on_change=self._on_duration_change,
+        )
+        self.long_break_min_input = ft.TextField(
+            label="Descanso largo (min)", value=str(LONG_BREAK_SECS // 60), width=140,
+            keyboard_type=ft.KeyboardType.NUMBER, on_change=self._on_duration_change,
+        )
+        duraciones_row = ft.Row(
+            [self.focus_min_input, self.short_break_min_input, self.long_break_min_input],
+            alignment="center", spacing=15,
+        )
+
         # Campo de actividad
         self.activity_input = ft.TextField(
             hint_text="¿En qué vas a enfocarte? (Ej: Estudiar, Reporte...)",
@@ -149,6 +167,8 @@ class PomodoroView(ft.Container):
             controls_row,
             ft.Container(height=15),
             self.cycle_label,
+            ft.Container(height=20),
+            duraciones_row,
             ft.Container(height=20),
             ft.Column([
                 ft.Row([
@@ -207,22 +227,54 @@ class PomodoroView(ft.Container):
             if self.timer_task:
                 self.timer_task.cancel()
             self.is_running = True
+            self._set_duration_inputs_disabled(True)
             self.timer_task = self._pg.run_task(self._run_timer)
             self._pg.update()
 
     def _pause_timer(self, e):
         self.is_running = False
+        self._set_duration_inputs_disabled(False)
         self._pg.update()
 
     def _reset_timer(self, e):
         self.is_running = False
+        self._set_duration_inputs_disabled(False)
         if self.timer_task:
             self.timer_task.cancel()
             self.timer_task = None
-        self.seconds = _duration_for(self.mode)
+        self.seconds = self._duration_for(self.mode)
         self.progress_ring.value = 1.0
         self._update_display()
         self._pg.update()
+
+    def _set_duration_inputs_disabled(self, disabled: bool):
+        self.focus_min_input.disabled = disabled
+        self.short_break_min_input.disabled = disabled
+        self.long_break_min_input.disabled = disabled
+
+    def _on_duration_change(self, e):
+        # Si se cambia la duración de la fase actual mientras el timer está
+        # detenido, se refleja de inmediato en el conteo mostrado.
+        if not self.is_running:
+            self.seconds = self._duration_for(self.mode)
+            self.progress_ring.value = 1.0
+            self._update_display()
+            self._pg.update()
+
+    def _duration_for(self, mode: str) -> int:
+        campo = {
+            "focus": self.focus_min_input,
+            "short_break": self.short_break_min_input,
+            "long_break": self.long_break_min_input,
+        }[mode]
+        default_mins = {
+            "focus": FOCUS_SECS, "short_break": SHORT_BREAK_SECS, "long_break": LONG_BREAK_SECS,
+        }[mode] // 60
+        try:
+            minutos = max(1, int(campo.value))
+        except (TypeError, ValueError):
+            minutos = default_mins
+        return minutos * 60
 
     def _skip_phase(self, e):
         """Salta la fase actual y avanza a la siguiente sin guardar sesión."""
@@ -237,7 +289,7 @@ class PomodoroView(ft.Container):
     # ─────────────────────────────────────────────────────────────────────────
 
     async def _run_timer(self):
-        total_start = _duration_for(self.mode)
+        total_start = self._duration_for(self.mode)
         while self.seconds > 0 and self.is_running:
             await asyncio.sleep(1)
             self.seconds -= 1
@@ -284,7 +336,7 @@ class PomodoroView(ft.Container):
     def _apply_mode_ui(self):
         """Actualiza colores, etiqueta y tiempo según el modo actual."""
         info = STATES[self.mode]
-        self.seconds                = _duration_for(self.mode)
+        self.seconds                = self._duration_for(self.mode)
         self.mode_label.value       = info["label"]
         self.mode_label.color       = info["color"]
         self.timer_text.color       = info["color"]
@@ -371,13 +423,3 @@ class PomodoroView(ft.Container):
             )
         except Exception:
             pass  # plyer no instalado — solo se usa el SnackBar
-
-
-# ── Helper fuera de la clase (sin self) ──────────────────────────────────────
-
-def _duration_for(mode: str) -> int:
-    return {
-        "focus":       FOCUS_SECS,
-        "short_break": SHORT_BREAK_SECS,
-        "long_break":  LONG_BREAK_SECS,
-    }[mode]

@@ -10,10 +10,8 @@ las tablas directamente gracias a Row Level Security.
 """
 import requests
 
-# TODO: reemplazar con los valores reales del proyecto Supabase
-# (Project Settings → API → Project URL / anon public key).
-SUPABASE_URL = "https://TU-PROYECTO.supabase.co"
-SUPABASE_ANON_KEY = "TU-ANON-KEY-AQUI"
+SUPABASE_URL = "https://qeaoolixupkglonzsqnp.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_Tx2O_6IOzQCXlKmc6iN4_g_AMyh5nxI"
 
 _TIMEOUT = 8  # segundos
 

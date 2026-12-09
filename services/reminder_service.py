@@ -87,7 +87,7 @@ class ReminderService:
                 f"$xml.GetElementsByTagName('text')[0].AppendChild($xml.CreateTextNode('Recordatorio {hora_str}')) | Out-Null; "
                 f"$xml.GetElementsByTagName('text')[1].AppendChild($xml.CreateTextNode('{titulo}')) | Out-Null; "
                 "$toast = [Windows.UI.Notifications.ToastNotification]::new($xml); "
-                "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Planificador Universal').Show($toast);"
+                "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('Praxis').Show($toast);"
             )
             subprocess.Popen(
                 ["powershell", "-WindowStyle", "Hidden", "-Command", ps_script],

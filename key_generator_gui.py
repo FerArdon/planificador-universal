@@ -25,7 +25,7 @@ def resource_path(rel: str) -> str:
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Generador de Licencias - Planificador Universal")
+        self.title("Generador de Licencias - Praxis")
         self.geometry("620x560")
         self.minsize(560, 480)
         self.configure(bg=BG)
@@ -53,7 +53,7 @@ class App(tk.Tk):
         box.pack(side="left")
         tk.Label(box, text="Generador de Licencias", bg=BG, fg=GOLD,
                  font=("Segoe UI", 16, "bold")).pack(anchor="w")
-        tk.Label(box, text="Planificador Universal", bg=BG, fg=FG,
+        tk.Label(box, text="Praxis", bg=BG, fg=FG,
                  font=("Segoe UI", 10)).pack(anchor="w")
 
         ctl = tk.Frame(self, bg=PANEL)

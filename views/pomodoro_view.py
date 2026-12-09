@@ -420,7 +420,7 @@ class PomodoroView(ft.Container):
             plyer_notif.notify(
                 title=title,
                 message=message,
-                app_name="Planificador Universal",
+                app_name="Praxis",
                 timeout=8,
             )
         except Exception:

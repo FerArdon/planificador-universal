@@ -102,7 +102,7 @@ class ExportService:
             </div>
             
             <div style="text-align: center; font-size: 10px; color: #888; margin-top: 50px;">
-                Planificador Universal PRO - Generado Automáticamente por IA
+                Praxis PRO - Generado Automáticamente por IA
             </div>
         </body>
         </html>

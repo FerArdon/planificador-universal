@@ -67,7 +67,7 @@ import asyncio
 
 def main(page: ft.Page):
     # Configuración base
-    page.title = "Planificador Universal"
+    page.title = "Praxis"
     page.padding = 0
     page.theme_mode = ft.ThemeMode.SYSTEM
     # Ícono de la ventana

@@ -1,7 +1,7 @@
 @echo off
 echo.
 echo ========================================
-echo  Planificador Universal - Build .exe
+echo  Praxis - Build .exe
 echo ========================================
 echo.
 
@@ -28,7 +28,7 @@ flet pack main.py ^
   --hidden-import "google.generativeai" ^
   --hidden-import "bcrypt" ^
   --hidden-import "icalendar" ^
-  --product-name "Planificador Universal" ^
+  --product-name "Praxis" ^
   --company-name "Desarrollo Software 2026" ^
   --product-version "1.1.0" ^
   --file-version "1.1.0.0" ^

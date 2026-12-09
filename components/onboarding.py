@@ -15,7 +15,7 @@ class OnboardingTour(ft.Container):
         
         self.steps = [
             {
-                "title": "Bienvenido a tu Planificador Pro",
+                "title": "Bienvenido a Praxis",
                 "desc": "Este es tu centro de control de vida y productividad. ¿Listo para subir de nivel?",
                 "icon": ft.Icons.STARS
             },

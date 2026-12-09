@@ -1,5 +1,5 @@
 """
-Script de build para Planificador Universal.
+Script de build para Praxis.
 Uso: python build.py
 """
 import subprocess
@@ -11,12 +11,12 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 print()
 print("=" * 40)
-print(" Planificador Universal - Build .exe")
+print(" Praxis - Build .exe")
 print("=" * 40)
 print()
 
 # Limpiar builds anteriores (usando PowerShell para manejar rutas largas en Windows)
-for d in ["dist/PlanificadorUniversal", "build"]:
+for d in ["dist/Praxis", "build"]:
     if os.path.exists(d):
         subprocess.run(
             ["powershell", "-Command",
@@ -33,7 +33,7 @@ BUILD_WORK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build")
 
 cmd = [
     "flet", "pack", "main.py",
-    "--name", "PlanificadorUniversal",
+    "--name", "Praxis",
     "--icon", "assets/icon.ico",
     "--add-data", "assets:assets",
     "--hidden-import", "sqlalchemy.dialects.sqlite",
@@ -54,7 +54,7 @@ cmd = [
     "--hidden-import", "reportlab.graphics.barcode.usps",
     "--pyinstaller-build-args=--exclude-module=PyQt5",
     "--pyinstaller-build-args=--exclude-module=PyQt6",
-    "--product-name", "Planificador Universal",
+    "--product-name", "Praxis",
     "--company-name", "Desarrollo Software 2026",
     "--product-version", "1.1.0",
     "--file-version", "1.1.0.0",
@@ -74,7 +74,7 @@ print()
 print("[2/3] Limpiando archivos de dev del dist...")
 import glob
 
-INTERNAL = os.path.join(BUILD_DIST, "PlanificadorUniversal", "_internal")
+INTERNAL = os.path.join(BUILD_DIST, "Praxis", "_internal")
 
 # Carpetas dev que no necesita la app en produccion y pueden disparar el antivirus
 DEV_DIRS = ["IPython", "jedi", "parso", "pytest", "_pytest", "py", "numba", "llvmlite"]
@@ -87,8 +87,8 @@ for d in DEV_DIRS:
 
 # Archivos de datos del dev
 for pattern in [
-    os.path.join(BUILD_DIST, "PlanificadorUniversal", "backups"),
-    os.path.join(BUILD_DIST, "PlanificadorUniversal", "*.db"),
+    os.path.join(BUILD_DIST, "Praxis", "backups"),
+    os.path.join(BUILD_DIST, "Praxis", "*.db"),
 ]:
     for p in glob.glob(pattern):
         if os.path.isdir(p):
@@ -100,9 +100,9 @@ for pattern in [
 print()
 print("[3/3] Copiando resultado a dist/ local...")
 import glob
-for pattern in ["dist/PlanificadorUniversal/backups",
-                "dist/PlanificadorUniversal/*.db",
-                "dist/PlanificadorUniversal/planificador_fer.db"]:
+for pattern in ["dist/Praxis/backups",
+                "dist/Praxis/*.db",
+                "dist/Praxis/planificador_fer.db"]:
     for p in glob.glob(pattern):
         if os.path.isdir(p):
             shutil.rmtree(p)
@@ -110,7 +110,7 @@ for pattern in ["dist/PlanificadorUniversal/backups",
             os.remove(p)
         print(f"     [eliminado] {p}")
 
-exe = os.path.join(BUILD_DIST, "PlanificadorUniversal", "PlanificadorUniversal.exe")
+exe = os.path.join(BUILD_DIST, "Praxis", "Praxis.exe")
 if os.path.exists(exe):
     size_mb = os.path.getsize(exe) / (1024 * 1024)
     print()

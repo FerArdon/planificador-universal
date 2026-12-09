@@ -1,5 +1,5 @@
 """
-Validación centralizada de formularios para Planificador Universal.
+Validación centralizada de formularios para Praxis.
 
 Uso básico:
     from utils.validators import ValidationResult, validate_task, validate_transaction

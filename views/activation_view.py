@@ -45,11 +45,18 @@ class ActivationView(ft.Container):
                         gapless_playback=True,
                     ),
                     ft.Text(
-                        "Planificador Universal",
+                        "Praxis",
                         size=26,
                         weight="bold",
                         color=theme["text_primary"],
                     ),
+                    ft.Text(
+                        "De la intención a la acción.",
+                        size=13,
+                        italic=True,
+                        color=theme["text_secondary"],
+                    ),
+                    ft.Container(height=8),
                     ft.Text(
                         "Ingresa tu clave de licencia para continuar",
                         size=14,

@@ -1,5 +1,5 @@
 """
-Sistema de licencias offline para Planificador Universal.
+Sistema de licencias offline para Praxis.
 Validación mediante HMAC-SHA256 sin necesidad de servidor.
 """
 import hmac

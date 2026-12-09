@@ -1,6 +1,6 @@
-#define AppName "Planificador Universal"
+#define AppName "Praxis"
 #define AppVersion "1.1.0"
-#define AppExeName "PlanificadorUniversal.exe"
+#define AppExeName "Praxis.exe"
 #define AppPublisher "Desarrollo Software 2026"
 
 [Setup]
@@ -13,7 +13,7 @@ DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 AllowNoIcons=yes
 OutputDir=Output
-OutputBaseFilename=PlanificadorUniversal_Setup_v{#AppVersion}
+OutputBaseFilename=Praxis_Setup_v{#AppVersion}
 SetupIconFile=assets\icon.ico
 Compression=zip
 SolidCompression=no
@@ -28,8 +28,8 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "desktopicon"; Description: "Crear icono en el escritorio"; GroupDescription: "Iconos adicionales:"; Flags: unchecked
 
 [Files]
-Source: "dist\PlanificadorUniversal\{#AppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "dist\PlanificadorUniversal\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "dist\Praxis\{#AppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "dist\Praxis\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\_internal\assets\icon.ico"

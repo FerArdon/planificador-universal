@@ -1,4 +1,4 @@
-# 🚀 Planificador Universal v2.0 - VERSIÓN CORREGIDA
+# 🚀 Praxis v2.0 - VERSIÓN CORREGIDA
 
 Una aplicación de escritorio completa para gestión personal creada con Python y Flet.
 
@@ -152,7 +152,7 @@ Si encuentras algún error:
 
 ## 👨‍💻 Autor
 
-**Fernando** - Planificador Universal v2.0
+**Fernando** - Praxis v2.0
 
 ---
 

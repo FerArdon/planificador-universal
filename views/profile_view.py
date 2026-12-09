@@ -152,7 +152,7 @@ class ProfileView(ft.Container):
             ft.Row([
                 ft.Button("Exportar Excel", icon=ft.icons.TABLE_VIEW, on_click=lambda _: self._export("excel")),
                 ft.Button("Exportar PDF", icon=ft.icons.PICTURE_AS_PDF, on_click=lambda _: self._export("pdf")),
-                ft.Button("Reporte Ejecutivo", icon="stars", bgcolor=self.theme["primary"], color="black", on_click=self._generate_exec_report),
+                ft.Button("Reporte Ejecutivo", icon=ft.icons.STARS, bgcolor=self.theme["primary"], color="black", on_click=self._generate_exec_report),
             ], spacing=10),
             self.test_result,
             self.success_text

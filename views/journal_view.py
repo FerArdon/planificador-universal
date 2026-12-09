@@ -45,7 +45,7 @@ class JournalView(ft.Container):
         
         ai_button = ft.OutlinedButton(
             "💡 Ayúdame a escribir",
-            icon="stars",
+            icon=ft.icons.STARS,
             on_click=self.sugerir_diario,
             style=ft.ButtonStyle(color=theme["primary"])
         )

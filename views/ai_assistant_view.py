@@ -35,7 +35,7 @@ class AIAssistantView(ft.Container):
         header = ft.Row([
             ft.IconButton(ft.icons.ARROW_BACK, on_click=self.on_back, icon_color=self.theme["primary"]),
             ft.Row([
-                ft.Icon("stars", color=self.theme["primary"]),
+                ft.Icon(ft.icons.STARS, color=self.theme["primary"]),
                 ft.Text("Asistente Gemini AI", size=24, weight="bold", color=self.theme["text_primary"]),
             ], spacing=10),
         ])
@@ -127,7 +127,7 @@ class AIAssistantView(ft.Container):
         bubble = ft.Container(
             content=ft.Column([
                 ft.Row([
-                    ft.Icon("stars" if is_ai else ft.icons.PERSON, size=15, color=self.theme["primary"] if is_ai else self.theme["info"]),
+                    ft.Icon(ft.icons.STARS if is_ai else ft.icons.PERSON, size=15, color=self.theme["primary"] if is_ai else self.theme["info"]),
                     ft.Text("GEMINI" if is_ai else "TÚ", size=10, weight="bold", color=self.theme["text_secondary"]),
                 ], spacing=5),
                 ft.Markdown(text, selectable=True)

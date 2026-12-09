@@ -386,9 +386,11 @@ class PomodoroView(ft.Container):
         # ── 0. Sonido de alerta (en un hilo aparte para no congelar la UI) ───
         def _reproducir_sonido():
             try:
-                import winsound
-                winsound.Beep(880, 150)
-                winsound.Beep(1046, 220)
+                import winsound, time
+                for _ in range(3):
+                    winsound.Beep(880, 150)
+                    winsound.Beep(1046, 220)
+                    time.sleep(0.25)
             except Exception:
                 pass  # no es Windows / winsound no disponible — se omite sin romper nada
 

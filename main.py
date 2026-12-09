@@ -56,7 +56,7 @@ from ai_core import set_api_key
 from database import User, get_session, init_db, create_backup
 from components.command_palette import CommandPalette
 from components.onboarding import OnboardingTour
-import local_storage
+from utils import local_storage
 import traceback
 import asyncio
 

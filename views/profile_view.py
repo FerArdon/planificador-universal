@@ -2,7 +2,7 @@ import asyncio
 import flet as ft
 from database import User, get_session
 from ai_core import set_api_key, find_best_model, validate_api_key
-import local_storage
+from utils import local_storage
 from utils.snack import show_snack
 
 class ProfileView(ft.Container):

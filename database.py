@@ -22,35 +22,6 @@ _DB_DIR  = _get_db_dir()
 _DB_PATH = os.path.join(_DB_DIR, "planificador_universal.db")
 # ─────────────────────────────────────────────────────────────────────────────
 
-# --- TABLAS DE COLABORACIÓN ---
-
-class Equipo(Base):
-    __tablename__ = 'equipos'
-    id = Column(Integer, primary_key=True)
-    nombre = Column(String, nullable=False)
-    descripcion = Column(String)
-    admin_id = Column(Integer, ForeignKey('users.id'))
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
-    proyectos = relationship("Proyecto", back_populates="equipo")
-
-class MiembroEquipo(Base):
-    __tablename__ = 'miembros_equipo'
-    id = Column(Integer, primary_key=True)
-    equipo_id = Column(Integer, ForeignKey('equipos.id'))
-    user_id = Column(Integer, ForeignKey('users.id'))
-    rol = Column(String, default="editor") # admin, editor, lector
-
-class Comentario(Base):
-    __tablename__ = 'comentarios'
-    id = Column(Integer, primary_key=True)
-    contenido = Column(String, nullable=False)
-    fecha = Column(DateTime, default=datetime.datetime.utcnow)
-    tarea_id = Column(Integer, ForeignKey('tareas.id'))
-    user_id = Column(Integer, ForeignKey('users.id'))
-    user = relationship("User")
-
-# --- TABLAS EXISTENTES (ACTUALIZADAS) ---
-
 class User(Base):
     __tablename__ = 'users'
     id = Column(Integer, primary_key=True)
@@ -64,15 +35,6 @@ class User(Base):
     puntos = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.datetime.utcnow)
 
-class Proyecto(Base):
-    __tablename__ = 'proyectos'
-    id = Column(Integer, primary_key=True)
-    nombre = Column(String, nullable=False)
-    descripcion = Column(String)
-    equipo_id = Column(Integer, ForeignKey('equipos.id'), nullable=True)
-    equipo = relationship("Equipo", back_populates="proyectos")
-    tareas = relationship("Tarea", back_populates="proyecto")
-
 class Tarea(Base):
     __tablename__ = 'tareas'
     id = Column(Integer, primary_key=True)
@@ -80,13 +42,9 @@ class Tarea(Base):
     etiqueta = Column(String)
     completada = Column(Boolean, default=False)
     fecha_entrega = Column(DateTime)
-    prioridad = Column(Integer, default=2) 
-    proyecto_id = Column(Integer, ForeignKey('proyectos.id'))
-    proyecto = relationship("Proyecto", back_populates="tareas")
+    prioridad = Column(Integer, default=2)
     user_id = Column(Integer, ForeignKey('users.id'))
-    asignado_a_id = Column(Integer, ForeignKey('users.id'), nullable=True) # Para asignación a otros
     user = relationship("User", foreign_keys=[user_id])
-    asignado_a = relationship("User", foreign_keys=[asignado_a_id])
 
 # [Resto de tablas: Finanza, Diario, Bienestar, RuedaVida, Evento, etc. se mantienen igual]
 class Finanza(Base):

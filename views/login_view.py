@@ -3,12 +3,13 @@ import bcrypt
 from database import User, get_session
 
 class LoginView(ft.Container):
-    def __init__(self, page, theme, on_login_success, on_go_to_register):
+    def __init__(self, page, theme, on_login_success, on_go_to_register, on_go_to_recover=None):
         super().__init__()
         self._pg = page
         self.theme = theme
         self.on_login_success = on_login_success
         self.on_go_to_register = on_go_to_register
+        self.on_go_to_recover = on_go_to_recover
         
         self.expand = True
         self.bgcolor = theme["bg_dark"]
@@ -42,6 +43,12 @@ class LoginView(ft.Container):
                 ft.Container(height=20),
                 self.username_input,
                 self.password_input,
+                ft.Row([
+                    ft.TextButton(
+                        "¿Olvidaste tu contraseña?",
+                        on_click=lambda _: self.on_go_to_recover() if self.on_go_to_recover else None,
+                    )
+                ], alignment=ft.MainAxisAlignment.END, width=300),
                 self.error_text,
                 ft.Container(height=10),
                 ft.Button(

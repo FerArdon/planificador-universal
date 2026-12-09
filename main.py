@@ -42,6 +42,7 @@ from views.activation_view import ActivationView
 import license_manager
 from views.login_view import LoginView
 from views.register_view import RegisterView
+from views.password_recovery_view import PasswordRecoveryView
 from views.profile_view import ProfileView
 from views.notifications_view import NotificationCenterView
 from views.calendar_view import CalendarView
@@ -235,17 +236,23 @@ def main(page: ft.Page):
                 "db":          state["db"],
             }
 
-            # Sin usuario → solo login/register
+            # Sin usuario → solo login/register/recuperar
             if not state["user"]:
                 if view_name == "register":
                     new_view = RegisterView(
                         page, state["theme"], on_auth_success,
                         lambda: navigate_to("login")
                     )
+                elif view_name == "recover":
+                    new_view = PasswordRecoveryView(
+                        page, state["theme"],
+                        lambda: navigate_to("login")
+                    )
                 else:
                     new_view = LoginView(
                         page, state["theme"], on_auth_success,
-                        lambda: navigate_to("register")
+                        lambda: navigate_to("register"),
+                        on_go_to_recover=lambda: navigate_to("recover"),
                     )
                 content_area.controls.clear()
                 content_area.controls.append(new_view)

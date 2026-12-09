@@ -106,6 +106,26 @@ class ProfileView(ft.Container):
             on_select=self._on_theme_selected,
         )
         
+        # Pregunta de seguridad: usada por "¿Olvidaste tu contraseña?" en el login
+        from views.register_view import PREGUNTAS_SEGURIDAD
+        self.security_question_dropdown = ft.Dropdown(
+            label="Pregunta de seguridad",
+            hint_text="Para poder recuperar tu contraseña si la olvidas",
+            options=[ft.dropdown.Option(p) for p in PREGUNTAS_SEGURIDAD],
+            value=user.security_question,
+            border_color=theme["accent"],
+            color=theme["text_primary"],
+            width=400,
+        )
+        self.security_answer_input = ft.TextField(
+            label="Nueva respuesta" if user.security_question else "Respuesta",
+            hint_text="Déjalo vacío para mantener la respuesta actual" if user.security_question else None,
+            border_color=theme["accent"],
+            color=theme["text_primary"],
+            width=400,
+        )
+        self.security_result_text = ft.Text("", color=theme["text_secondary"], size=12)
+
         self.test_result = ft.Text("", color=theme["text_secondary"], size=12)
         self.success_text = ft.Text("", color=theme["success"])
 
@@ -128,6 +148,21 @@ class ProfileView(ft.Container):
             ft.Container(height=10),
             self.api_key_input,
             api_instructions,
+            ft.Container(height=20),
+            ft.Text("Seguridad", size=18, weight="bold", color=theme["text_primary"]),
+            ft.Text(
+                "Se usa para recuperar tu contraseña si la olvidas, sin necesitar al desarrollador.",
+                color=theme["text_secondary"], size=12
+            ),
+            self.security_question_dropdown,
+            self.security_answer_input,
+            ft.Button(
+                "Guardar pregunta de seguridad",
+                bgcolor=theme["bg_light"],
+                color=theme["text_primary"],
+                on_click=self.save_security_question,
+            ),
+            self.security_result_text,
             ft.Container(height=20),
             ft.Text("Preferencias", size=18, weight="bold", color=theme["text_primary"]),
             self.theme_dropdown,
@@ -237,6 +272,43 @@ class ProfileView(ft.Container):
             self.update()
         except Exception:
             pass  # el usuario ya cambió de pestaña mientras se probaba
+
+    def save_security_question(self, e):
+        import bcrypt
+        pregunta = self.security_question_dropdown.value
+        respuesta = (self.security_answer_input.value or "").strip()
+
+        if not pregunta:
+            self.security_result_text.value = "Elige una pregunta de seguridad."
+            self.security_result_text.color = self.theme["error"]
+            self.update()
+            return
+
+        user_in_db = self.db.query(User).filter(User.id == self.user.id).first()
+
+        # Si ya tenía pregunta configurada y no escribió una respuesta nueva,
+        # solo se actualiza la pregunta (se conserva la respuesta existente).
+        if not respuesta and user_in_db.security_answer_hash:
+            user_in_db.security_question = pregunta
+        else:
+            if not respuesta:
+                self.security_result_text.value = "Escribe una respuesta."
+                self.security_result_text.color = self.theme["error"]
+                self.update()
+                return
+            user_in_db.security_question = pregunta
+            user_in_db.security_answer_hash = bcrypt.hashpw(
+                respuesta.lower().encode("utf-8"), bcrypt.gensalt()
+            ).decode("utf-8")
+
+        self.db.commit()
+        self.user.security_question = user_in_db.security_question
+        self.security_answer_input.value = ""
+        self.security_answer_input.label = "Nueva respuesta"
+        self.security_answer_input.hint_text = "Déjalo vacío para mantener la respuesta actual"
+        self.security_result_text.value = "Pregunta de seguridad guardada."
+        self.security_result_text.color = self.theme["success"]
+        self.update()
 
     def save_profile(self, e):
         try:

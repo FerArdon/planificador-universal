@@ -27,6 +27,8 @@ class User(Base):
     id = Column(Integer, primary_key=True)
     username = Column(String, unique=True, nullable=False)
     password_hash = Column(String, nullable=False)
+    security_question = Column(String, nullable=True)
+    security_answer_hash = Column(String, nullable=True)
     full_name = Column(String)
     profile_pic = Column(String)
     preferences = Column(String)

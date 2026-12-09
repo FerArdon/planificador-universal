@@ -38,9 +38,10 @@ class TasksView(ft.Container):
         # (p.ej. varias personas usando la app en la misma computadora).
         from database import User
         self._otros_usuarios = self.db.query(User).filter(User.id != self.user.id).all()
+        self._usuario_por_nombre = {u.username: u.id for u in self._otros_usuarios}
         self.asignar_dropdown = ft.Dropdown(
             hint_text="Asignar a (yo mismo)",
-            options=[ft.dropdown.Option(key=str(u.id), text=u.username) for u in self._otros_usuarios],
+            options=[ft.dropdown.Option(u.username) for u in self._otros_usuarios],
             border_color=theme["accent"],
             color=theme["text_primary"],
             width=180,
@@ -165,7 +166,7 @@ class TasksView(ft.Container):
     def agregar_tarea(self, e):
         if self.nueva_tarea_input.value.strip():
             from database import Tarea
-            asignado_id = int(self.asignar_dropdown.value) if self.asignar_dropdown.value else self.user.id
+            asignado_id = self._usuario_por_nombre.get(self.asignar_dropdown.value, self.user.id)
             nueva = Tarea(
                 titulo=self.nueva_tarea_input.value.strip(),
                 user_id=self.user.id,

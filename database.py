@@ -44,7 +44,12 @@ class Tarea(Base):
     fecha_entrega = Column(DateTime)
     prioridad = Column(Integer, default=2)
     user_id = Column(Integer, ForeignKey('users.id'))
+    # Asignación ligera entre cuentas que comparten esta misma base de datos local
+    # (p.ej. varias personas usando la app en la misma computadora). No implica
+    # ningún tipo de equipo/proyecto compartido entre instalaciones distintas.
+    asignado_a_id = Column(Integer, ForeignKey('users.id'), nullable=True)
     user = relationship("User", foreign_keys=[user_id])
+    asignado_a = relationship("User", foreign_keys=[asignado_a_id])
 
 # [Resto de tablas: Finanza, Diario, Bienestar, RuedaVida, Evento, etc. se mantienen igual]
 class Finanza(Base):

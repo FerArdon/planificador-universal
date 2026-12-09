@@ -33,7 +33,19 @@ class TasksView(ft.Container):
             expand=True,
             on_submit=self.agregar_tarea
         )
-        
+
+        # Asignación ligera: solo entre cuentas de esta misma base de datos local
+        # (p.ej. varias personas usando la app en la misma computadora).
+        from database import User
+        self._otros_usuarios = self.db.query(User).filter(User.id != self.user.id).all()
+        self.asignar_dropdown = ft.Dropdown(
+            hint_text="Asignar a (yo mismo)",
+            options=[ft.dropdown.Option(key=str(u.id), text=u.username) for u in self._otros_usuarios],
+            border_color=theme["accent"],
+            color=theme["text_primary"],
+            width=180,
+        )
+
         add_button = ft.Button(                # FIX Flet 0.84: ElevatedButton deprecado
             "Agregar Tarea",
             icon=ft.icons.ADD,
@@ -41,44 +53,90 @@ class TasksView(ft.Container):
             color="#000000",
             on_click=self.agregar_tarea
         )
-        
+
         magic_btn = ft.IconButton(
             icon=ft.icons.STARS,          # FIX Flet 0.84: string posicional → icon=ft.Icons.XXX
             icon_color=theme["primary"],
             tooltip="Transformar a título creativo",
             on_click=self.mejorar_titulo_ai
         )
-        
-        input_row = ft.Row([self.nueva_tarea_input, magic_btn, add_button], spacing=10)
-        
+
+        input_row = ft.Row([self.nueva_tarea_input, magic_btn, self.asignar_dropdown, add_button], spacing=10, wrap=True)
+
+        # Filtro: mis tareas vs. las que alguien más me asignó
+        self.filtro = "mias"
+
+        def _set_filtro(valor):
+            def handler(e):
+                self.filtro = valor
+                self._actualizar_botones_filtro()
+                self.cargar_tareas()
+                self._pg.update()
+            return handler
+
+        self.btn_filtro_mias = ft.OutlinedButton("Mis Tareas", on_click=_set_filtro("mias"))
+        self.btn_filtro_asignadas = ft.OutlinedButton("Asignadas a mí", on_click=_set_filtro("asignadas"))
+        filtro_row = ft.Row([self.btn_filtro_mias, self.btn_filtro_asignadas], spacing=10)
+
         # Lista de tareas
         self.tareas_list = ft.Column(spacing=10, scroll=ft.ScrollMode.AUTO)
+        self._actualizar_botones_filtro()
         self.cargar_tareas()
-        
+
         # Contenido
         self.content = ft.Column([
             header,
             ft.Container(height=20),
             input_row,
-            ft.Container(height=20),
+            ft.Container(height=15),
+            filtro_row,
+            ft.Container(height=15),
             self.tareas_list,
         ], scroll=ft.ScrollMode.AUTO, spacing=0)
+
+    def _actualizar_botones_filtro(self):
+        activo_bg = self.theme["primary"]
+        inactivo_bg = None
+        self.btn_filtro_mias.style = ft.ButtonStyle(
+            bgcolor=activo_bg if self.filtro == "mias" else inactivo_bg,
+            color="#000000" if self.filtro == "mias" else self.theme["text_primary"],
+        )
+        self.btn_filtro_asignadas.style = ft.ButtonStyle(
+            bgcolor=activo_bg if self.filtro == "asignadas" else inactivo_bg,
+            color="#000000" if self.filtro == "asignadas" else self.theme["text_primary"],
+        )
     
     def cargar_tareas(self):
         from database import Tarea
         self.tareas_list.controls.clear()
-        
-        tareas = self.db.query(Tarea).filter(Tarea.user_id == self.user.id).all()
-        
+
+        if self.filtro == "asignadas":
+            tareas = self.db.query(Tarea).filter(
+                Tarea.asignado_a_id == self.user.id,
+                Tarea.user_id != self.user.id,
+            ).all()
+            vacio_msg = "Nadie te ha asignado tareas todavía."
+        else:
+            tareas = self.db.query(Tarea).filter(Tarea.user_id == self.user.id).all()
+            vacio_msg = "No hay tareas. ¡Agrega una para empezar!"
+
         if not tareas:
             self.tareas_list.controls.append(
-                ft.Text("No hay tareas. ¡Agrega una para empezar!", color=self.theme["text_secondary"], italic=True)
+                ft.Text(vacio_msg, color=self.theme["text_secondary"], italic=True)
             )
         else:
             for tarea in tareas:
                 self.tareas_list.controls.append(self._crear_tarea_card(tarea))
-    
+
     def _crear_tarea_card(self, tarea):
+        sub_textos = []
+        if tarea.etiqueta:
+            sub_textos.append(ft.Text(tarea.etiqueta, color=self.theme["accent"], size=12))
+        if self.filtro == "asignadas" and tarea.user:
+            sub_textos.append(ft.Text(f"Asignada por {tarea.user.username}", color=self.theme["text_secondary"], size=12))
+        elif self.filtro == "mias" and tarea.asignado_a_id and tarea.asignado_a_id != self.user.id and tarea.asignado_a:
+            sub_textos.append(ft.Text(f"Asignada a {tarea.asignado_a.username}", color=self.theme["text_secondary"], size=12))
+
         return ft.Container(
             content=ft.Row([
                 ft.Checkbox(
@@ -92,11 +150,7 @@ class TasksView(ft.Container):
                         weight=ft.FontWeight.W_500,
                         style=ft.TextStyle(decoration=ft.TextDecoration.LINE_THROUGH) if tarea.completada else None
                     ),
-                    ft.Text(
-                        tarea.etiqueta or "Sin etiqueta",
-                        color=self.theme["accent"],
-                        size=12
-                    ) if tarea.etiqueta else ft.Container(),
+                    *sub_textos,
                 ], expand=True, spacing=5),
                 ft.IconButton(
                     icon=ft.icons.DELETE_OUTLINE,
@@ -108,17 +162,20 @@ class TasksView(ft.Container):
             padding=15,
             border_radius=8,
         )
-    
+
     def agregar_tarea(self, e):
         if self.nueva_tarea_input.value.strip():
             from database import Tarea
+            asignado_id = int(self.asignar_dropdown.value) if self.asignar_dropdown.value else self.user.id
             nueva = Tarea(
                 titulo=self.nueva_tarea_input.value.strip(),
-                user_id=self.user.id
+                user_id=self.user.id,
+                asignado_a_id=asignado_id,
             )
             self.db.add(nueva)
             self.db.commit()
             self.nueva_tarea_input.value = ""
+            self.asignar_dropdown.value = None
             self.cargar_tareas()
             self._pg.update()
 

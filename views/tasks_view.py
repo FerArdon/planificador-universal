@@ -1,7 +1,7 @@
 import asyncio
 import flet as ft
-from datetime import datetime
 from utils.snack import show_snack
+
 
 class TasksView(ft.Container):
     def __init__(self, page, theme, on_navigate, on_back, db, user):
@@ -10,11 +10,19 @@ class TasksView(ft.Container):
         self.theme = theme
         self.db = db
         self.user = user
-        
+
         self.expand = True
         self.bgcolor = theme["bg_dark"]
         self.padding = 30
-        
+
+        # Asignación ligera: solo entre cuentas de esta misma base de datos local
+        # (p.ej. varias personas usando la app en la misma computadora).
+        from database import User
+        self._otros_usuarios = self.db.query(User).filter(User.id != self.user.id).all()
+        self._usuario_por_nombre = {u.username: u.id for u in self._otros_usuarios}
+
+        self.filtro = "mias"
+
         # Header
         header = ft.Row([
             ft.IconButton(
@@ -24,7 +32,7 @@ class TasksView(ft.Container):
             ),
             ft.Text("Gestión de Tareas", size=28, weight=ft.FontWeight.BOLD, color=theme["text_primary"]),
         ], spacing=10)
-        
+
         # Input para nueva tarea
         self.nueva_tarea_input = ft.TextField(
             hint_text="Escribe una nueva tarea...",
@@ -34,11 +42,6 @@ class TasksView(ft.Container):
             on_submit=self.agregar_tarea
         )
 
-        # Asignación ligera: solo entre cuentas de esta misma base de datos local
-        # (p.ej. varias personas usando la app en la misma computadora).
-        from database import User
-        self._otros_usuarios = self.db.query(User).filter(User.id != self.user.id).all()
-        self._usuario_por_nombre = {u.username: u.id for u in self._otros_usuarios}
         self.asignar_dropdown = ft.Dropdown(
             hint_text="Asignar a (yo mismo)",
             options=[ft.dropdown.Option(u.username) for u in self._otros_usuarios],
@@ -62,28 +65,17 @@ class TasksView(ft.Container):
             on_click=self.mejorar_titulo_ai
         )
 
-        input_row = ft.Row([self.nueva_tarea_input, magic_btn, self.asignar_dropdown, add_button], spacing=10, wrap=True)
+        # NOTA: sin wrap=True — un Row con wrap se vuelve un Wrap en Flutter,
+        # que no admite hijos expand=True (como nueva_tarea_input) y falla en silencio.
+        input_row = ft.Row([self.nueva_tarea_input, magic_btn, self.asignar_dropdown, add_button], spacing=10)
 
-        # Filtro: mis tareas vs. las que alguien más me asignó
-        self.filtro = "mias"
-
-        def _set_filtro(valor):
-            def handler(e):
-                self.filtro = valor
-                self._actualizar_botones_filtro()
-                self.cargar_tareas()
-                self._pg.update()
-            return handler
-
-        self.btn_filtro_mias = ft.OutlinedButton("Mis Tareas", on_click=_set_filtro("mias"))
-        self.btn_filtro_asignadas = ft.OutlinedButton("Asignadas a mí", on_click=_set_filtro("asignadas"))
+        self.btn_filtro_mias = ft.OutlinedButton("Mis Tareas", on_click=lambda e: self._cambiar_filtro("mias"))
+        self.btn_filtro_asignadas = ft.OutlinedButton("Asignadas a mí", on_click=lambda e: self._cambiar_filtro("asignadas"))
         self.filtro_indicador = ft.Text("", size=13, color=theme["primary"], weight="bold")
         filtro_row = ft.Row([self.btn_filtro_mias, self.btn_filtro_asignadas, self.filtro_indicador], spacing=10)
 
         # Lista de tareas
         self.tareas_list = ft.Column(spacing=10, scroll=ft.ScrollMode.AUTO)
-        self._actualizar_botones_filtro()
-        self.cargar_tareas()
 
         # Contenido
         self.content = ft.Column([
@@ -96,16 +88,20 @@ class TasksView(ft.Container):
             self.tareas_list,
         ], scroll=ft.ScrollMode.AUTO, spacing=0)
 
-    def _actualizar_botones_filtro(self):
+        self._actualizar_filtro_indicador()
+        self.cargar_tareas()
+
+    def _cambiar_filtro(self, valor):
+        self.filtro = valor
+        self._actualizar_filtro_indicador()
+        self.cargar_tareas()
+        self._pg.update()
+
+    def _actualizar_filtro_indicador(self):
         self.filtro_indicador.value = (
-            "← Mostrando: Mis Tareas" if self.filtro == "mias" else "← Mostrando: Asignadas a mí"
+            "Mostrando: Mis Tareas" if self.filtro == "mias" else "Mostrando: Asignadas a mí"
         )
-        try:
-            if self.filtro_indicador.page:
-                self.filtro_indicador.update()
-        except RuntimeError:
-            pass  # el control aún no se agregó a la página (primera carga en __init__)
-    
+
     def cargar_tareas(self):
         from database import Tarea
         self.tareas_list.controls.clear()
@@ -129,13 +125,19 @@ class TasksView(ft.Container):
                 self.tareas_list.controls.append(self._crear_tarea_card(tarea))
 
     def _crear_tarea_card(self, tarea):
-        sub_textos = []
-        if tarea.etiqueta:
-            sub_textos.append(ft.Text(tarea.etiqueta, color=self.theme["accent"], size=12))
+        detalle = None
         if self.filtro == "asignadas" and tarea.user:
-            sub_textos.append(ft.Text(f"Asignada por {tarea.user.username}", color=self.theme["text_secondary"], size=12))
-        elif self.filtro == "mias" and tarea.asignado_a_id and tarea.asignado_a_id != self.user.id and tarea.asignado_a:
-            sub_textos.append(ft.Text(f"Asignada a {tarea.asignado_a.username}", color=self.theme["text_secondary"], size=12))
+            detalle = f"Asignada por {tarea.user.username}"
+        elif tarea.asignado_a_id and tarea.asignado_a_id != self.user.id and tarea.asignado_a:
+            detalle = f"Asignada a {tarea.asignado_a.username}"
+
+        titulo_color = self.theme["text_secondary"] if tarea.completada else self.theme["text_primary"]
+
+        columna_textos = [
+            ft.Text(tarea.titulo, color=titulo_color, weight=ft.FontWeight.W_500),
+        ]
+        if detalle:
+            columna_textos.append(ft.Text(detalle, color=self.theme["text_secondary"], size=12))
 
         return ft.Container(
             content=ft.Row([
@@ -143,15 +145,7 @@ class TasksView(ft.Container):
                     value=tarea.completada,
                     on_change=lambda e, t=tarea: self.toggle_tarea(t)
                 ),
-                ft.Column([
-                    ft.Text(
-                        tarea.titulo,
-                        color=self.theme["text_primary"] if not tarea.completada else self.theme["text_secondary"],
-                        weight=ft.FontWeight.W_500,
-                        style=ft.TextStyle(decoration=ft.TextDecoration.LINE_THROUGH) if tarea.completada else None
-                    ),
-                    *sub_textos,
-                ], expand=True, spacing=5),
+                ft.Column(columna_textos, expand=True, spacing=5),
                 ft.IconButton(
                     icon=ft.icons.DELETE_OUTLINE,
                     icon_color=self.theme["error"],
@@ -201,13 +195,13 @@ class TasksView(ft.Container):
             return
         self.nueva_tarea_input.value = new_title
         self._pg.update()
-    
+
     def toggle_tarea(self, tarea):
         tarea.completada = not tarea.completada
         self.db.commit()
         self.cargar_tareas()
         self._pg.update()
-    
+
     def eliminar_tarea(self, tarea):
         self.db.delete(tarea)
         self.db.commit()

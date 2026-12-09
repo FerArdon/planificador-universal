@@ -50,6 +50,9 @@ from views.wheel_of_life_view import WheelOfLifeView
 from views.pomodoro_view import PomodoroView
 from views.achievements_view import AchievementsView
 from views.vision_board import VisionBoardView
+from views.habits_view import HabitsView
+from views.ai_assistant_view import AIAssistantView
+from views.ai_insights_view import AIInsightsView
 from services.notification_service import NotificationService
 from services.gamification_service import GamificationService
 from ai_core import set_api_key
@@ -264,6 +267,9 @@ def main(page: ft.Page):
                 "pomodoro":     lambda: PomodoroView(**view_args),
                 "achievements":  lambda: AchievementsView(**view_args),
                 "vision_board":  lambda: VisionBoardView(**view_args),
+                "habits":        lambda: HabitsView(**view_args),
+                "ai_assistant":  lambda: AIAssistantView(**view_args),
+                "ai_insights":   lambda: AIInsightsView(**view_args),
                 "notifications": lambda: NotificationCenterView(**view_args),
                 "profile":      lambda: ProfileView(on_change_theme=change_theme, **view_args),
             }

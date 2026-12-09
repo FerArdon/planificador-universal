@@ -21,6 +21,9 @@ def _build_ico():
         "notebook":      ft.icons.NOTES,
         "notifications": ft.icons.NOTIFICATIONS,
         "profile":       ft.icons.PERSON,
+        "habits":        ft.icons.CHECK_CIRCLE_OUTLINE,
+        "ai_assistant":  ft.icons.SMART_TOY,
+        "ai_insights":   ft.icons.INSIGHTS,
     }
 
 _ICO = _build_ico()
@@ -51,8 +54,13 @@ class Sidebar(ft.Container):
             {"title": "CRECIMIENTO", "items": [
                 {"icon": _ICO["journal"],       "text": "Diario",       "view": "journal"},
                 {"icon": _ICO["wheel"],         "text": "Rueda Vida",   "view": "wheel"},
+                {"icon": _ICO["habits"],        "text": "Hábitos",      "view": "habits"},
                 {"icon": _ICO["achievements"],  "text": "Logros",       "view": "achievements"},
                 {"icon": _ICO["vision_board"],  "text": "Visión",       "view": "vision_board"},
+            ]},
+            {"title": "ASISTENTE IA", "items": [
+                {"icon": _ICO["ai_assistant"],  "text": "Chat con IA",         "view": "ai_assistant"},
+                {"icon": _ICO["ai_insights"],   "text": "Inteligencia Predictiva", "view": "ai_insights"},
             ]},
             {"title": "GESTIÓN", "items": [
                 {"icon": _ICO["finances"],  "text": "Finanzas",      "view": "finances"},

@@ -91,7 +91,7 @@ class AIAssistantView(ft.Container):
                 ft.Text("Gemini está pensando...", italic=True, size=12, color=self.theme["text_secondary"])
             ], spacing=10),
             padding=10,
-            alignment=ft.Alignment(0, 0)_left
+            alignment=ft.Alignment(-1, 0)
         )
         self.chat_history.controls.append(thinking_bubble)
         self._pg.update()
@@ -140,13 +140,16 @@ class AIAssistantView(ft.Container):
                 bottom_left=0 if is_ai else 15
             ),
             width=self._pg.width * 0.6 if self._pg.width else 400,
-            alignment=ft.Alignment(0, 0)_left if is_ai else ft.Alignment(0, 0)_right
+            alignment=ft.Alignment(-1, 0) if is_ai else ft.Alignment(1, 0)
         )
         self.chat_history.controls.append(
             ft.Row([bubble], alignment="start" if is_ai else "end")
         )
-        if self.chat_history.page:
-            self.chat_history.scroll_to(offset=-1, duration=300)
+        try:
+            if self.chat_history.page:
+                self.chat_history.scroll_to(offset=-1, duration=300)
+        except RuntimeError:
+            pass  # el control aún no se agregó a la página (p.ej. burbuja de bienvenida en __init__)
 
     def _start_voice_simulation(self, e):
         self.input_field.value = "Claude, agrega tarea: Estudiar Geometría" # En honor a tu perfil técnico

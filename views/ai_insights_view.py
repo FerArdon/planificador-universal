@@ -29,7 +29,7 @@ class AIInsightsView(ft.Container):
 
         # 1. Financial Forecast Card
         self.fin_forecast = ft.Text("Presiona 'Actualizar' para analizar finanzas...", italic=True, color=self.theme["text_secondary"])
-        fin_card = self._build_card("Predicción de Gastos y Ahorro", self.fin_forecast, "analytics")
+        fin_card = self._build_card("Predicción de Gastos y Ahorro", self.fin_forecast, ft.icons.ANALYTICS)
 
         # 2. Burnout Alert
         self.burnout_status = ft.Text("Presiona 'Actualizar' para escanear energía...", italic=True, color=self.theme["text_secondary"])

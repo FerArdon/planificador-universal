@@ -267,9 +267,10 @@ class CalendarView(ft.Container):
         self._render_view()
 
     def _on_day_click(self, day):
-        pass
+        clicked_date = datetime(self.current_year, self.current_month, day)
+        self._show_add_event_dialog(None, preset_date=clicked_date)
 
-    def _show_add_event_dialog(self, e):
+    def _show_add_event_dialog(self, e, preset_date=None):
         title_field = ft.TextField(label="Título del Evento", border_color=self.theme["primary"])
         tipo_dropdown = ft.Dropdown(
             label="Categoría",
@@ -282,28 +283,49 @@ class CalendarView(ft.Container):
             value="Trabajo",
             expand=True
         )
-        
+
+        # Fecha: selector real en vez de usar siempre la fecha de hoy
+        initial_date = preset_date or datetime.now()
+        selected_date = {"value": initial_date}
+
+        date_picker = ft.DatePicker(
+            value=initial_date,
+            first_date=datetime(self.current_year - 5, 1, 1),
+            last_date=datetime(self.current_year + 5, 12, 31),
+        )
+
+        date_field = ft.TextField(
+            label="Fecha",
+            value=initial_date.strftime("%d/%m/%Y"),
+            read_only=True,
+            border_color=self.theme["primary"],
+            suffix_icon=ft.icons.CALENDAR_MONTH,
+            on_click=lambda _: self._pg.show_dialog(date_picker),
+        )
+
+        def on_date_change(ev):
+            if date_picker.value:
+                selected_date["value"] = date_picker.value
+                date_field.value = date_picker.value.strftime("%d/%m/%Y")
+                date_field.update()
+
+        date_picker.on_change = on_date_change
+
         # Time Inputs
         start_time_field = ft.TextField(label="Inicio (HH:MM)", value="09:00", width=120, hint_text="09:00")
         end_time_field = ft.TextField(label="Fin (HH:MM)", value="10:00", width=120, hint_text="10:00")
-        
+
         def save_event(ev):
             if title_field.value:
                 try:
                     # Parse times
                     sh, sm = map(int, start_time_field.value.split(":"))
                     eh, em = map(int, end_time_field.value.split(":"))
-                    
-                    # Construct datetimes (Defaults to today/current context day)
-                    # For now using current year/month and day 1 if not specified, 
-                    # ideally we'd pass selected day context. Using current day as default.
-                    base_date = datetime.now()
-                    if hasattr(self, 'selected_day_context'):
-                        base_date = self.selected_day_context
-                    
-                    start_dt = base_date.replace(hour=sh, minute=sm, second=0)
-                    end_dt = base_date.replace(hour=eh, minute=em, second=0)
-                    
+
+                    base_date = selected_date["value"]
+                    start_dt = base_date.replace(hour=sh, minute=sm, second=0, microsecond=0)
+                    end_dt = base_date.replace(hour=eh, minute=em, second=0, microsecond=0)
+
                     new_event = Evento(
                         titulo=title_field.value,
                         tipo=tipo_dropdown.value,
@@ -325,6 +347,7 @@ class CalendarView(ft.Container):
             content=ft.Column([
                 title_field,
                 tipo_dropdown,
+                date_field,
                 ft.Text("Horario:", size=14, color=self.theme["text_secondary"]),
                 ft.Row([start_time_field, end_time_field])
             ], tight=True),

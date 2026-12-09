@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, Integer, String, Float, Boolean, ForeignKey, DateTime, Date
+from sqlalchemy import create_engine, Column, Integer, String, Float, Boolean, ForeignKey, DateTime, Date, inspect, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship
 import datetime
@@ -202,6 +202,25 @@ class VisionItem(Base):
 engine = None
 Session = sessionmaker()
 
+def _auto_migrate(engine):
+    """Agrega columnas nuevas del modelo a tablas que ya existían con un
+    esquema más viejo (ej. una instalación previa del .exe). create_all()
+    solo crea tablas nuevas, nunca agrega columnas a una tabla existente."""
+    inspector = inspect(engine)
+    existing_tables = set(inspector.get_table_names())
+    with engine.connect() as conn:
+        for table in Base.metadata.tables.values():
+            if table.name not in existing_tables:
+                continue
+            existing_cols = {c["name"] for c in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name in existing_cols:
+                    continue
+                col_type = column.type.compile(engine.dialect)
+                conn.execute(text(f'ALTER TABLE {table.name} ADD COLUMN "{column.name}" {col_type}'))
+        conn.commit()
+
+
 def init_db(timeout=5.0):
     global engine
     engine = create_engine(
@@ -209,6 +228,7 @@ def init_db(timeout=5.0):
         connect_args={"timeout": timeout}
     )
     Base.metadata.create_all(engine)
+    _auto_migrate(engine)
     Session.configure(bind=engine)
 
 def get_session():

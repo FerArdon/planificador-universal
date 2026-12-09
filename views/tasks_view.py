@@ -76,7 +76,8 @@ class TasksView(ft.Container):
 
         self.btn_filtro_mias = ft.OutlinedButton("Mis Tareas", on_click=_set_filtro("mias"))
         self.btn_filtro_asignadas = ft.OutlinedButton("Asignadas a mí", on_click=_set_filtro("asignadas"))
-        filtro_row = ft.Row([self.btn_filtro_mias, self.btn_filtro_asignadas], spacing=10)
+        self.filtro_indicador = ft.Text("", size=13, color=theme["primary"], weight="bold")
+        filtro_row = ft.Row([self.btn_filtro_mias, self.btn_filtro_asignadas, self.filtro_indicador], spacing=10)
 
         # Lista de tareas
         self.tareas_list = ft.Column(spacing=10, scroll=ft.ScrollMode.AUTO)
@@ -95,16 +96,14 @@ class TasksView(ft.Container):
         ], scroll=ft.ScrollMode.AUTO, spacing=0)
 
     def _actualizar_botones_filtro(self):
-        activo_bg = self.theme["primary"]
-        inactivo_bg = None
-        self.btn_filtro_mias.style = ft.ButtonStyle(
-            bgcolor=activo_bg if self.filtro == "mias" else inactivo_bg,
-            color="#000000" if self.filtro == "mias" else self.theme["text_primary"],
+        self.filtro_indicador.value = (
+            "← Mostrando: Mis Tareas" if self.filtro == "mias" else "← Mostrando: Asignadas a mí"
         )
-        self.btn_filtro_asignadas.style = ft.ButtonStyle(
-            bgcolor=activo_bg if self.filtro == "asignadas" else inactivo_bg,
-            color="#000000" if self.filtro == "asignadas" else self.theme["text_primary"],
-        )
+        try:
+            if self.filtro_indicador.page:
+                self.filtro_indicador.update()
+        except RuntimeError:
+            pass  # el control aún no se agregó a la página (primera carga en __init__)
     
     def cargar_tareas(self):
         from database import Tarea

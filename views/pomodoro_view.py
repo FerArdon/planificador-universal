@@ -331,6 +331,18 @@ class PomodoroView(ft.Container):
     # ─────────────────────────────────────────────────────────────────────────
 
     def _send_alert(self, title, message):  # FIX: renombrado de _notify (conflicto con Flet interno)
+        # ── 0. Sonido de alerta (en un hilo aparte para no congelar la UI) ───
+        def _reproducir_sonido():
+            try:
+                import winsound
+                winsound.Beep(880, 150)
+                winsound.Beep(1046, 220)
+            except Exception:
+                pass  # no es Windows / winsound no disponible — se omite sin romper nada
+
+        import threading
+        threading.Thread(target=_reproducir_sonido, daemon=True).start()
+
         # ── 1. Notificación in-app (SnackBar) ────────────────────────────────
         color = STATES[self.mode]["color"]
         try:

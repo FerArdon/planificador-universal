@@ -1,5 +1,5 @@
 #define AppName "Planificador Universal"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define AppExeName "PlanificadorUniversal.exe"
 #define AppPublisher "Desarrollo Software 2026"
 

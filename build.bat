@@ -30,8 +30,8 @@ flet pack main.py ^
   --hidden-import "icalendar" ^
   --product-name "Planificador Universal" ^
   --company-name "Desarrollo Software 2026" ^
-  --product-version "1.0.0" ^
-  --file-version "1.0.0.0" ^
+  --product-version "1.1.0" ^
+  --file-version "1.1.0.0" ^
   -y
 
 if errorlevel 1 (

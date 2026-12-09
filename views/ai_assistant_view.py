@@ -147,9 +147,16 @@ class AIAssistantView(ft.Container):
         )
         try:
             if self.chat_history.page:
-                self.chat_history.scroll_to(offset=-1, duration=300)
+                # scroll_to es async: sin loop corriendo (p.ej. burbuja de bienvenida
+                # en __init__) no hay dónde agendarla, así que se descarta sin más.
+                coro = self.chat_history.scroll_to(offset=-1, duration=300)
+                import asyncio
+                try:
+                    asyncio.get_running_loop().create_task(coro)
+                except RuntimeError:
+                    coro.close()
         except RuntimeError:
-            pass  # el control aún no se agregó a la página (p.ej. burbuja de bienvenida en __init__)
+            pass  # el control aún no se agregó a la página
 
     def _start_voice_simulation(self, e):
         self.input_field.value = "Claude, agrega tarea: Estudiar Geometría" # En honor a tu perfil técnico

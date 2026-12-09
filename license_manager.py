@@ -15,6 +15,25 @@ _S = bytes([
 ])
 
 _STORAGE_KEY = "license_key"
+_STORAGE_MACHINE_KEY = "license_machine_id"
+
+
+def _get_machine_id() -> str:
+    """Identificador único y estable de este equipo Windows (MachineGuid del registro).
+    No requiere permisos de administrador para leerse. Si no está disponible
+    (entorno no-Windows, error de registro), recurre a la MAC de red como respaldo."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Cryptography") as k:
+            guid, _ = winreg.QueryValueEx(k, "MachineGuid")
+            return str(guid)
+    except Exception:
+        import uuid
+        return str(uuid.getnode())
+
+
+def _machine_fingerprint() -> str:
+    return hashlib.sha256(_get_machine_id().encode("utf-8")).hexdigest()
 
 
 def generate_license() -> str:
@@ -45,17 +64,34 @@ def validate_license(key: str) -> bool:
 
 
 def is_activated() -> bool:
-    """Retorna True si la app tiene una licencia válida guardada."""
+    """Retorna True si la app tiene una licencia válida guardada Y amarrada a este equipo.
+
+    El amarre es local: si el archivo de activación se copia a otra PC, la huella
+    de esa PC no coincidirá con la guardada y se pedirá reactivar ahí. No impide
+    que la misma clave se escriba manualmente en la pantalla de activación de
+    otro equipo (eso requeriría un servidor central de validación, que este
+    sistema offline no tiene)."""
     key = storage.get(_STORAGE_KEY)
-    if not key:
+    if not key or not validate_license(str(key)):
         return False
-    return validate_license(str(key))
+
+    current_fp = _machine_fingerprint()
+    stored_fp = storage.get(_STORAGE_MACHINE_KEY)
+
+    if stored_fp is None:
+        # Activación hecha antes de existir el amarre: se vincula a este equipo
+        # automáticamente la primera vez, sin pedirle nada de nuevo al usuario actual.
+        storage.set(_STORAGE_MACHINE_KEY, current_fp)
+        return True
+
+    return stored_fp == current_fp
 
 
 def activate(key: str) -> bool:
-    """Activa la app con la clave dada. Retorna True si fue exitosa."""
+    """Activa la app con la clave dada y la amarra a este equipo. Retorna True si fue exitosa."""
     if validate_license(key):
         storage.set(_STORAGE_KEY, key.strip().upper())
+        storage.set(_STORAGE_MACHINE_KEY, _machine_fingerprint())
         return True
     return False
 
@@ -63,3 +99,4 @@ def activate(key: str) -> bool:
 def deactivate():
     """Elimina la licencia guardada (para testing o soporte)."""
     storage.remove(_STORAGE_KEY)
+    storage.remove(_STORAGE_MACHINE_KEY)

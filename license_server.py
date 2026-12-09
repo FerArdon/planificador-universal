@@ -22,6 +22,10 @@ class LicenseServerError(Exception):
     """Fallo de red / servidor al intentar activar (sin internet, timeout, etc.)."""
 
 
+def is_server_configured() -> bool:
+    return "TU-PROYECTO" not in SUPABASE_URL and "TU-ANON-KEY" not in SUPABASE_ANON_KEY
+
+
 def activate_on_server(key: str, fingerprint: str) -> dict:
     """Llama a la función Postgres activate_license vía RPC de Supabase.
 
@@ -30,7 +34,7 @@ def activate_on_server(key: str, fingerprint: str) -> dict:
     Lanza LicenseServerError si no hay internet, timeout, o el proyecto
     Supabase aún no está configurado (placeholders sin reemplazar).
     """
-    if "TU-PROYECTO" in SUPABASE_URL or "TU-ANON-KEY" in SUPABASE_ANON_KEY:
+    if not is_server_configured():
         raise LicenseServerError("El servidor de licencias no está configurado todavía.")
 
     url = f"{SUPABASE_URL}/rest/v1/rpc/activate_license"

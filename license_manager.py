@@ -110,7 +110,15 @@ def activate(key: str) -> tuple[bool, str]:
     key = key.strip().upper()
     fp = _machine_fingerprint()
 
-    from license_server import activate_on_server, LicenseServerError
+    from license_server import activate_on_server, LicenseServerError, is_server_configured
+    if not is_server_configured():
+        # El servidor de licencias aún no está configurado (placeholders sin
+        # reemplazar): se preserva el comportamiento anterior (solo offline)
+        # en vez de rechazar toda activación nueva hasta que se configure.
+        storage.set(_STORAGE_KEY, key)
+        storage.set(_STORAGE_MACHINE_KEY, fp)
+        return True, "activated_offline_fallback"
+
     try:
         result = activate_on_server(key, fp)
     except LicenseServerError:

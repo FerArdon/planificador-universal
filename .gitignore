@@ -43,3 +43,6 @@ logs/
 # ── Assets generados / temporales ───────────────────────────────────
 assets/cache/
 *.tmp
+
+# ── Archivos sueltos movidos de la raíz (backups, zips, claves) ─────
+_archivo_sin_usar/

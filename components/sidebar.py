@@ -24,6 +24,7 @@ def _build_ico():
         "habits":        ft.icons.CHECK_CIRCLE_OUTLINE,
         "ai_assistant":  ft.icons.SMART_TOY,
         "ai_insights":   ft.icons.INSIGHTS,
+        "tutorial":      ft.icons.HELP_OUTLINE,
     }
 
 _ICO = _build_ico()
@@ -70,6 +71,7 @@ class Sidebar(ft.Container):
             {"title": "SISTEMA", "items": [
                 {"icon": _ICO["notifications"], "text": "Notificaciones", "view": "notifications"},
                 {"icon": _ICO["profile"],       "text": "Mi Perfil",      "view": "profile"},
+                {"icon": _ICO["tutorial"],      "text": "Tutorial de Uso", "view": "tutorial"},
             ]},
         ]
 
@@ -150,7 +152,7 @@ class Sidebar(ft.Container):
             content=ft.Column([
                 ft.Image(src="logo.png", width=44, height=44, fit=ft.BoxFit.CONTAIN),
                 ft.Text("Praxis", size=20, weight=ft.FontWeight.BOLD, color=theme["text_primary"]),
-                ft.Text("Universal", size=12, color=theme["text_secondary"]),
+                ft.Text("De la intención a la acción.", size=10, italic=True, color=theme["text_secondary"], text_align=ft.TextAlign.CENTER),
             ], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=5),
             padding=None,
             on_click=lambda _: self.on_home(None),

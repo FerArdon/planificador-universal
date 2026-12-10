@@ -54,6 +54,7 @@ from views.vision_board import VisionBoardView
 from views.habits_view import HabitsView
 from views.ai_assistant_view import AIAssistantView
 from views.ai_insights_view import AIInsightsView
+from views.tutorial_view import TutorialView
 from services.notification_service import NotificationService
 from services.gamification_service import GamificationService
 from ai_core import set_api_key
@@ -279,6 +280,7 @@ def main(page: ft.Page):
                 "ai_insights":   lambda: AIInsightsView(**view_args),
                 "notifications": lambda: NotificationCenterView(**view_args),
                 "profile":      lambda: ProfileView(on_change_theme=change_theme, **view_args),
+                "tutorial":     lambda: TutorialView(**view_args),
             }
 
             if view_name in view_map:

@@ -4,6 +4,7 @@ import os
 from datetime import datetime
 import xlsxwriter
 from database import Tarea, Finanza, User
+from utils.currency import format_money
 
 # xhtml2pdf se importa solo cuando se necesita (lazy import) porque depende de
 # reportlab.graphics.barcode que puede no estar instalado completamente.
@@ -90,7 +91,7 @@ class ExportService:
                 </div>
                 <div class="metric-card">
                     <b>Balance Financiero</b><br/>
-                    <span style="font-size: 20px; color: { '#27AE60' if stats_data['balance'] >= 0 else '#C0392B' };">L. {stats_data['balance']}</span>
+                    <span style="font-size: 20px; color: { '#27AE60' if stats_data['balance'] >= 0 else '#C0392B' };">{format_money(stats_data['balance'], user)}</span>
                 </div>
             </div>
 

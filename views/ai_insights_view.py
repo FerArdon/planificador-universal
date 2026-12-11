@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, date
 
 import flet as ft
 from ai_core import get_financial_forecast, detect_burnout
+from utils.currency import get_currency
 from database import Tarea, Finanza, PomodoroSession, Bienestar
 
 _DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábados", "domingos"]
@@ -85,7 +86,7 @@ class AIInsightsView(ft.Container):
             self._refresh_patterns()
             fin_data, tasks_comp, sleep_avg, pomo_count = self._collect_data()
 
-            fin_task = asyncio.to_thread(get_financial_forecast, fin_data)
+            fin_task = asyncio.to_thread(get_financial_forecast, fin_data, get_currency(self.user))
             burn_task = asyncio.to_thread(detect_burnout, tasks_comp, sleep_avg, pomo_count)
             results = await asyncio.wait_for(
                 asyncio.gather(fin_task, burn_task, return_exceptions=True), timeout=_TIMEOUT_IA)

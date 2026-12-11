@@ -250,13 +250,18 @@ def _quick_generate(prompt):
             break
     return False, _friendly_error(last_err, "Gemini")
 
-def get_financial_forecast(finanzas):
+def get_financial_forecast(finanzas, currency=None):
+    from utils.currency import CURRENCIES, DEFAULT_CURRENCY, format_money
     if not finanzas:
         return "Aún no tienes movimientos en Finanzas. Registra ingresos y gastos para obtener una predicción."
+    code = currency if currency in CURRENCIES else DEFAULT_CURRENCY
     fin_str = "\n".join(
-        f"{f.get('tipo', '')}: {f.get('monto', 0)} ({f.get('categoria') or f.get('desc') or 'sin categoría'})"
+        f"{f.get('tipo', '')}: {format_money(f.get('monto', 0), code)} ({f.get('categoria') or f.get('desc') or 'sin categoría'})"
         for f in finanzas)
-    prompt = f"Analiza estos movimientos financieros de FER:\n{fin_str}\n\nPredice gastos y detecta patrones. Sé breve (máximo 5 líneas)."
+    prompt = (f"Analiza estos movimientos financieros de FER:\n{fin_str}\n\n"
+              f"Todos los montos están en {CURRENCIES[code][1]}. Expresa cualquier cifra en esa misma moneda, "
+              f"con el formato {format_money(1250.5, code)}; nunca uses otra moneda.\n"
+              "Predice gastos y detecta patrones. Sé breve (máximo 5 líneas).")
     ok, txt = _quick_generate(prompt)
     return txt if ok else f"⚠️ {txt}"
 

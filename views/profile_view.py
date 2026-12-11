@@ -3,6 +3,7 @@ import flet as ft
 from database import User, get_session
 from ai_core import set_api_key, find_best_model, validate_api_key
 from utils import local_storage
+from utils.currency import CURRENCIES, get_currency, set_currency, format_money
 from utils.snack import show_snack
 
 class ProfileView(ft.Container):
@@ -106,6 +107,18 @@ class ProfileView(ft.Container):
             on_select=self._on_theme_selected,
         )
         
+        # Moneda para mostrar montos (solo símbolo, sin conversión)
+        self.currency_dropdown = ft.Dropdown(
+            label="Moneda",
+            options=[ft.dropdown.Option(code, name) for code, (_sym, name) in CURRENCIES.items()],
+            value=get_currency(user),
+            border_color=theme["accent"],
+            color=theme["text_primary"],
+            width=400,
+            on_select=self._on_currency_selected,
+        )
+        self.currency_result_text = ft.Text("", color=theme["text_secondary"], size=12)
+
         # Pregunta de seguridad: usada por "¿Olvidaste tu contraseña?" en el login
         from views.register_view import PREGUNTAS_SEGURIDAD
         self.security_question_dropdown = ft.Dropdown(
@@ -166,6 +179,8 @@ class ProfileView(ft.Container):
             ft.Container(height=20),
             ft.Text("Preferencias", size=18, weight="bold", color=theme["text_primary"]),
             self.theme_dropdown,
+            self.currency_dropdown,
+            self.currency_result_text,
             ft.Container(height=20),
             ft.Row([
                 ft.Button(
@@ -221,6 +236,21 @@ class ProfileView(ft.Container):
     def _on_theme_selected(self, e):
         if self.on_change_theme:
             self.on_change_theme(self.theme_dropdown.value)
+
+    def _on_currency_selected(self, e):
+        code = self.currency_dropdown.value
+        try:
+            set_currency(self.db, self.user, code)
+            self.currency_result_text.value = f"Moneda guardada. Ejemplo: {format_money(1250.5, code)}"
+            self.currency_result_text.color = self.theme["success"]
+        except Exception as ex:
+            self.db.rollback()
+            self.currency_result_text.value = f"No se pudo guardar la moneda: {ex}"
+            self.currency_result_text.color = self.theme["error"]
+        try:
+            self.update()
+        except Exception:
+            pass
 
     async def _pick_photo(self, e):
         # Flet 0.82: pick_files es async y devuelve la lista de archivos

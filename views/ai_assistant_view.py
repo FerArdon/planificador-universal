@@ -3,6 +3,7 @@ from ai_core import ask_assistant
 from database import Tarea, Finanza, HabitoLog, get_session
 from datetime import datetime
 from utils.snack import show_snack
+from utils.currency import CURRENCIES, get_currency, format_money
 
 class AIAssistantView(ft.Container):
     def __init__(self, page, theme, user, on_navigate, on_back, db):
@@ -119,7 +120,8 @@ class AIAssistantView(ft.Container):
         
         ctx = f"Usuario: {self.user.full_name}\n"
         ctx += f"Tareas pendientes principales: {', '.join([t.titulo for t in tasks])}\n"
-        ctx += f"Últimas transacciones: {', '.join([f'{f.tipo}: {f.monto}' for f in finances])}\n"
+        ctx += f"Últimas transacciones: {', '.join([f'{f.tipo}: {format_money(f.monto, self.user)}' for f in finances])}\n"
+        ctx += f"Moneda del usuario: {CURRENCIES[get_currency(self.user)][1]} (usa siempre esa moneda al hablar de dinero)\n"
         ctx += f"Fecha actual: {datetime.now().strftime('%d/%m/%Y')}\n"
         return ctx
 

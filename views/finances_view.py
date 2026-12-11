@@ -1,5 +1,6 @@
 import flet as ft
 from datetime import datetime
+from utils.currency import format_money
 
 class FinancesView(ft.Container):
     def __init__(self, page, theme, on_navigate, on_back, db, user):
@@ -30,7 +31,7 @@ class FinancesView(ft.Container):
             content=ft.Column([
                 ft.Text("Balance Total", size=16, color=theme["text_secondary"]),
                 ft.Text(
-                    f"${balance:,.2f}",
+                    format_money(balance, self.user),
                     size=36,
                     weight=ft.FontWeight.BOLD,
                     color=theme["success"] if balance >= 0 else theme["error"]
@@ -184,7 +185,7 @@ class FinancesView(ft.Container):
                     ft.Text(f"{fecha_str} · {trans.categoria or 'Otro'}", color=self.theme["text_secondary"], size=12),
                 ], expand=True, spacing=5),
                 ft.Text(
-                    f"${trans.monto:,.2f}",
+                    format_money(trans.monto, self.user),
                     color=self.theme["success"] if es_ingreso else self.theme["error"],
                     weight=ft.FontWeight.BOLD,
                     size=16
@@ -238,7 +239,7 @@ class FinancesView(ft.Container):
 
         dialog = ft.AlertDialog(
             title=ft.Text("¿Eliminar transacción?"),
-            content=ft.Text(f"\"{trans.descripcion}\" por ${trans.monto:,.2f}. Esta acción no se puede deshacer."),
+            content=ft.Text(f"\"{trans.descripcion}\" por {format_money(trans.monto, self.user)}. Esta acción no se puede deshacer."),
             actions=[
                 ft.TextButton("Cancelar", on_click=lambda e: self._pg.pop_dialog()),
                 ft.Button("Eliminar", bgcolor=self.theme["error"], color="white", on_click=confirmar),
@@ -259,7 +260,7 @@ class FinancesView(ft.Container):
             content=ft.Column([
                 ft.Text("Balance Total", size=16, color=self.theme["text_secondary"]),
                 ft.Text(
-                    f"${balance:,.2f}",
+                    format_money(balance, self.user),
                     size=36,
                     weight=ft.FontWeight.BOLD,
                     color=self.theme["success"] if balance >= 0 else self.theme["error"]

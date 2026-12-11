@@ -2,6 +2,7 @@ import flet as ft
 import asyncio
 from datetime import datetime, timedelta
 from database import Notificacion, Tarea, Finanza, get_session
+from utils.currency import format_money
 
 
 class NotificationService:
@@ -100,7 +101,7 @@ class NotificationService:
                         "tarea"
                     )
 
-            # 4. Alerta financiera (gastos > $1,000.00 en el mes)
+            # 4. Alerta financiera (gastos > 1,000.00 en el mes, en la moneda del usuario)
             monthly_expenses = db.query(Finanza).filter(
                 Finanza.user_id == self.user.id,
                 Finanza.tipo    == "Egreso",
@@ -117,7 +118,7 @@ class NotificationService:
                     self._create_notification(
                         db,
                         "Alerta Financiera 💳",
-                        f"Has superado los $1,000.00 de gastos este mes (${total_exp:,.2f}).",
+                        f"Has superado los {format_money(1000, self.user)} de gastos este mes ({format_money(total_exp, self.user)}).",
                         "finanzas"
                     )
 

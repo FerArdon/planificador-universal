@@ -204,34 +204,68 @@ def ask_assistant(prompt, context=""):
                 break
         return f"Error en Gemini: {last_err}"
 
-def get_financial_forecast(finanzas):
-    client, c_type = get_client()
-    if not client: return "Sin predicción."
-    model = find_best_model()
-    fin_str = "\n".join([f"{f['tipo']}: {f['monto']} ({f['categoria']})" for f in finanzas])
-    prompt = f"Analiza estos gastos de FER:\n{fin_str}\n\nPredice gastos y detecta patrones. Sé breve."
-    
+def _friendly_error(err, proveedor):
+    e = str(err)
+    el = e.lower()
+    if "429" in e or "resource_exhausted" in el or "rate limit" in el or "quota" in el:
+        return f"Límite de cuota alcanzado en {proveedor}. Espera un momento e intenta de nuevo."
+    if "401" in e or "403" in e or "invalid" in el or "api key" in el or "expired" in el:
+        return f"La API Key de {proveedor} no es válida o expiró. Revísala en tu Perfil."
+    if "timeout" in el or "timed out" in el or "connect" in el or "network" in el:
+        return "Sin conexión con el servicio de IA. Revisa tu internet."
+    return f"Error en {proveedor}: {e[:200]}"
+
+def _quick_generate(prompt):
+    """Genera texto con el proveedor configurado. Devuelve (ok, texto) y nunca lanza excepción."""
     try:
-        if c_type == "groq":
+        client, c_type = get_client()
+    except Exception as e:
+        return False, f"No se pudo iniciar el cliente de IA: {e}"
+    if not client:
+        if c_type == "groq_missing":
+            return False, "Falta la librería 'groq'. Reinstala o reconstruye la aplicación."
+        if c_type == "genai_missing":
+            return False, "Falta la librería 'google-genai'. Reinstala o reconstruye la aplicación."
+        return False, "No hay API Key de IA configurada. Agrégala en tu Perfil (Gemini o Groq)."
+    if c_type == "groq":
+        try:
+            model = find_best_model()
             res = client.chat.completions.create(model=model, messages=[{"role": "user", "content": prompt}])
-            return res.choices[0].message.content
-        else:
-            return client.models.generate_content(model=model, contents=prompt).text
-    except: return "No se pudo generar el análisis financiero."
+            txt = (res.choices[0].message.content or "").strip()
+            return (True, txt) if txt else (False, "La IA devolvió una respuesta vacía.")
+        except Exception as e:
+            return False, _friendly_error(e, "Groq")
+    key = (_dynamic_api_key or os.environ.get("GEMINI_API_KEY", "")).strip()
+    last_err = "sin modelos disponibles"
+    for model_name in _gemini_candidates(client, key):
+        try:
+            txt = (client.models.generate_content(model=model_name, contents=prompt).text or "").strip()
+            if txt:
+                return True, txt
+            last_err = "respuesta vacía del modelo"
+        except Exception as e:
+            last_err = e
+            if _is_model_unavailable(e):
+                continue
+            break
+    return False, _friendly_error(last_err, "Gemini")
+
+def get_financial_forecast(finanzas):
+    if not finanzas:
+        return "Aún no tienes movimientos en Finanzas. Registra ingresos y gastos para obtener una predicción."
+    fin_str = "\n".join(
+        f"{f.get('tipo', '')}: {f.get('monto', 0)} ({f.get('categoria') or f.get('desc') or 'sin categoría'})"
+        for f in finanzas)
+    prompt = f"Analiza estos movimientos financieros de FER:\n{fin_str}\n\nPredice gastos y detecta patrones. Sé breve (máximo 5 líneas)."
+    ok, txt = _quick_generate(prompt)
+    return txt if ok else f"⚠️ {txt}"
 
 def detect_burnout(tasks_completed, hours_sleep, sessions_pomodoro):
-    client, c_type = get_client()
-    if not client: return None
-    model = find_best_model()
-    prompt = f"Analiza: {tasks_completed} tareas, {hours_sleep}h sueño, {sessions_pomodoro} pomodoros. ¿Riesgo de burnout? Una oración."
-    
-    try:
-        if c_type == "groq":
-            res = client.chat.completions.create(model=model, messages=[{"role": "user", "content": prompt}])
-            return res.choices[0].message.content
-        else:
-            return client.models.generate_content(model=model, contents=prompt).text
-    except: return None
+    sueno = f"{hours_sleep:.1f}h de sueño promedio" if hours_sleep else "sin registro de sueño"
+    prompt = (f"Analiza la última semana: {tasks_completed} tareas completadas, {sueno}, "
+              f"{sessions_pomodoro} sesiones Pomodoro. ¿Riesgo de burnout? Responde en una o dos oraciones.")
+    ok, txt = _quick_generate(prompt)
+    return txt if ok else f"⚠️ {txt}"
 
 def analyze_sentiment_with_gemini(text):
     client, c_type = get_client()
